@@ -108,6 +108,29 @@ Deno.serve(async (req) => {
 
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
+    const clientIp = (req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || '').split(',')[0].trim();
+    const userAgent = req.headers.get('user-agent') || '';
+    let sessionId: string | null = null;
+    try { sessionId = JSON.parse(atob(authHeader.replace('Bearer ', '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).session_id ?? null; } catch { /* ignore */ }
+    const logBlock = (reason: string, details: Record<string, unknown> = {}) =>
+      adminClient.from('security_block_events').insert({
+        user_id: user.id, action: 'withdrawal_request', reason, endpoint: 'request-custodial-withdrawal',
+        ip_address: clientIp, user_agent: userAgent, session_id: sessionId, details,
+      }).then(() => {}, () => {});
+
+    // LIVE BAN / FREEZE GATE — re-read from the database on every request,
+    // so an old session token cannot be used after an account is banned.
+    {
+      const { data: blockReason, error: brErr } = await adminClient.rpc('withdrawal_block_reason', { _user_id: user.id });
+      if (brErr) {
+        return errorResponse('Could not verify account status. Please try again.', { reason: 'status_check_failed' });
+      }
+      if (blockReason) {
+        await logBlock(String(blockReason));
+        return errorResponse('Withdrawals are locked for your account. Please contact support.', { reason: 'ACCOUNT_LOCKED' });
+      }
+    }
+
     // ─────────────────────────────────────────────────────────────
     // KYC GATE — must be approved across all 3 pillars before withdrawing
     // ─────────────────────────────────────────────────────────────
@@ -118,6 +141,7 @@ Deno.serve(async (req) => {
         return errorResponse('Could not verify KYC status. Please try again.', { reason: 'kyc_check_failed' });
       }
       if (!kycOk) {
+        await logBlock('KYC_NOT_APPROVED');
         console.warn(`[request-custodial-withdrawal] Blocked — user ${user.id} not KYC approved`);
         return errorResponse(
           'KYC approval is required before withdrawals. Complete document verification, face verification, and admin mobile verification to continue.',
@@ -347,6 +371,13 @@ Deno.serve(async (req) => {
     if (!result?.success) {
       console.error('[request-custodial-withdrawal] Rejected:', result?.error);
       return errorResponse(result?.error || 'Withdrawal failed.', { reason: 'validation_failed' });
+    }
+
+    if (result.withdrawal_id) {
+      await adminClient.rpc('annotate_withdrawal_audit', {
+        p_withdrawal_id: result.withdrawal_id, p_endpoint: 'request-custodial-withdrawal',
+        p_ip: clientIp, p_user_agent: userAgent, p_session_id: sessionId,
+      });
     }
 
     console.log(`[request-custodial-withdrawal] ✓ Created withdrawal ${result.withdrawal_id} (liquidity: ${liquidityStatus})`);
