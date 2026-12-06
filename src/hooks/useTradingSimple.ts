@@ -91,7 +91,6 @@ export const useTradingSimple = (marketSymbol?: string) => {
             status: 'pending',
             trading_type: 'spot',
             filled_amount: 0,
-            remaining_amount: params.quantity,
             fees_paid: 0,
             fee_asset: 'USDT'
           }])
