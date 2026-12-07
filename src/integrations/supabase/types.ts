@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -48,6 +48,43 @@ export type Database = {
           reason?: string | null
           user_id?: string
           wallet_address?: string | null
+        }
+        Relationships: []
+      }
+      account_status_audit: {
+        Row: {
+          actor_role: string | null
+          admin_id: string | null
+          created_at: string
+          field: string
+          id: string
+          new_status: string | null
+          previous_status: string | null
+          reason: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_role?: string | null
+          admin_id?: string | null
+          created_at?: string
+          field: string
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          actor_role?: string | null
+          admin_id?: string | null
+          created_at?: string
+          field?: string
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          reason?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -5001,44 +5038,65 @@ export type Database = {
         Row: {
           amount: number
           asset_id: string
+          client_ip: string | null
           completed_at: string | null
           created_at: string | null
+          device_id: string | null
           error_message: string | null
           fee_amount: number | null
           id: string
+          required_approvals: number
+          review_reasons: string[]
+          reviewed_at: string | null
+          screened_at: string | null
           status: string
           to_address: string
           tx_hash: string | null
           updated_at: string | null
+          usd_value: number | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           amount: number
           asset_id: string
+          client_ip?: string | null
           completed_at?: string | null
           created_at?: string | null
+          device_id?: string | null
           error_message?: string | null
           fee_amount?: number | null
           id?: string
+          required_approvals?: number
+          review_reasons?: string[]
+          reviewed_at?: string | null
+          screened_at?: string | null
           status?: string
           to_address: string
           tx_hash?: string | null
           updated_at?: string | null
+          usd_value?: number | null
           user_id: string
         }
         Update: {
           amount?: number
           asset_id?: string
+          client_ip?: string | null
           completed_at?: string | null
           created_at?: string | null
+          device_id?: string | null
           error_message?: string | null
           fee_amount?: number | null
           id?: string
+          required_approvals?: number
+          review_reasons?: string[]
+          reviewed_at?: string | null
+          screened_at?: string | null
           status?: string
           to_address?: string
           tx_hash?: string | null
           updated_at?: string | null
+          usd_value?: number | null
           user_id?: string
         }
         Relationships: [
@@ -9154,6 +9212,7 @@ export type Database = {
       profiles: {
         Row: {
           account_status: string | null
+          banned_at: string | null
           bsc_wallet_address: string | null
           created_at: string | null
           display_name: string | null
@@ -9173,6 +9232,7 @@ export type Database = {
           suspended_by: string | null
           suspension_reason: string | null
           two_fa_enabled: boolean | null
+          unbanned_at: string | null
           updated_at: string | null
           user_id: string
           username: string | null
@@ -9183,6 +9243,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_status?: string | null
+          banned_at?: string | null
           bsc_wallet_address?: string | null
           created_at?: string | null
           display_name?: string | null
@@ -9202,6 +9263,7 @@ export type Database = {
           suspended_by?: string | null
           suspension_reason?: string | null
           two_fa_enabled?: boolean | null
+          unbanned_at?: string | null
           updated_at?: string | null
           user_id: string
           username?: string | null
@@ -9211,6 +9273,7 @@ export type Database = {
         }
         Update: {
           account_status?: string | null
+          banned_at?: string | null
           bsc_wallet_address?: string | null
           created_at?: string | null
           display_name?: string | null
@@ -9230,6 +9293,7 @@ export type Database = {
           suspended_by?: string | null
           suspension_reason?: string | null
           two_fa_enabled?: boolean | null
+          unbanned_at?: string | null
           updated_at?: string | null
           user_id?: string
           username?: string | null
@@ -11413,6 +11477,46 @@ export type Database = {
           event_type?: string
           id?: string
           ip_address?: unknown
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      security_block_events: {
+        Row: {
+          action: string
+          created_at: string
+          details: NonNullable<Json>
+          endpoint: string | null
+          id: string
+          ip_address: string | null
+          reason: string
+          session_id: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          details?: NonNullable<Json>
+          endpoint?: string | null
+          id?: string
+          ip_address?: string | null
+          reason: string
+          session_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          endpoint?: string | null
+          id?: string
+          ip_address?: string | null
+          reason?: string
+          session_id?: string | null
           user_agent?: string | null
           user_id?: string | null
         }
@@ -14965,6 +15069,49 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_approvals: {
+        Row: {
+          admin_id: string
+          created_at: string
+          decision: string
+          id: string
+          note: string | null
+          withdrawal_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id: string
+          created_at?: string
+          decision: string
+          id?: string
+          note?: string | null
+          withdrawal_id: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          decision?: string
+          id?: string
+          note?: string | null
+          withdrawal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_approvals_withdrawal_id_fkey"
+            columns: ["withdrawal_id"]
+            isOneToOne: false
+            referencedRelation: "custodial_withdrawals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "withdrawal_approvals_withdrawal_id_fkey"
+            columns: ["withdrawal_id"]
+            isOneToOne: false
+            referencedRelation: "v_hotwallet_outbound_reconciliation"
+            referencedColumns: ["withdrawal_id"]
+          },
+        ]
+      }
       withdrawal_attempts: {
         Row: {
           amount: number
@@ -15128,6 +15275,85 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_security_audit: {
+        Row: {
+          amount: number | null
+          asset_id: string | null
+          auth_banned_until_at_time: string | null
+          block_reason_at_time: string | null
+          created_at: string
+          db_role: string | null
+          endpoint: string | null
+          event: string
+          id: string
+          ip_address: string | null
+          jwt_role: string | null
+          jwt_sub: string | null
+          kyc_approved_at_time: boolean | null
+          new_status: string | null
+          old_status: string | null
+          session_id: string | null
+          source_table: string
+          suspended_at_time: boolean | null
+          to_address: string | null
+          user_agent: string | null
+          user_id: string | null
+          withdrawal_id: string
+          withdrawal_locked_at_time: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          asset_id?: string | null
+          auth_banned_until_at_time?: string | null
+          block_reason_at_time?: string | null
+          created_at?: string
+          db_role?: string | null
+          endpoint?: string | null
+          event: string
+          id?: string
+          ip_address?: string | null
+          jwt_role?: string | null
+          jwt_sub?: string | null
+          kyc_approved_at_time?: boolean | null
+          new_status?: string | null
+          old_status?: string | null
+          session_id?: string | null
+          source_table: string
+          suspended_at_time?: boolean | null
+          to_address?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          withdrawal_id: string
+          withdrawal_locked_at_time?: boolean | null
+        }
+        Update: {
+          amount?: number | null
+          asset_id?: string | null
+          auth_banned_until_at_time?: string | null
+          block_reason_at_time?: string | null
+          created_at?: string
+          db_role?: string | null
+          endpoint?: string | null
+          event?: string
+          id?: string
+          ip_address?: string | null
+          jwt_role?: string | null
+          jwt_sub?: string | null
+          kyc_approved_at_time?: boolean | null
+          new_status?: string | null
+          old_status?: string | null
+          session_id?: string | null
+          source_table?: string
+          suspended_at_time?: boolean | null
+          to_address?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          withdrawal_id?: string
+          withdrawal_locked_at_time?: boolean | null
+        }
+        Relationships: []
+      }
       withdrawal_security_config: {
         Row: {
           anomaly_threshold_multiplier: number
@@ -15168,6 +15394,40 @@ export type Database = {
           per_user_daily_cap_usd?: number
           per_user_hourly_cap_usd?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      withdrawal_security_settings: {
+        Row: {
+          cooldown_hours: number
+          id: number
+          multisig_required_approvals: number
+          multisig_threshold_usd: number
+          new_account_days: number
+          new_device_required_approvals: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cooldown_hours?: number
+          id?: number
+          multisig_required_approvals?: number
+          multisig_threshold_usd?: number
+          new_account_days?: number
+          new_device_required_approvals?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cooldown_hours?: number
+          id?: number
+          multisig_required_approvals?: number
+          multisig_threshold_usd?: number
+          new_account_days?: number
+          new_device_required_approvals?: number
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -16339,10 +16599,15 @@ export type Database = {
         Args: { p_reason?: string; p_target_user_id: string }
         Returns: Json
       }
+      admin_review_withdrawal: {
+        Args: { p_decision: string; p_note?: string; p_withdrawal_id: string }
+        Returns: Json
+      }
       admin_scratch_card_overview: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_security_events: { Args: { p_days?: number }; Returns: Json }
       admin_seed_market_order: {
         Args: {
           p_admin_id: string
@@ -16388,6 +16653,20 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_withdrawal_review_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      annotate_withdrawal_audit: {
+        Args: {
+          p_endpoint: string
+          p_ip: string
+          p_session_id: string
+          p_user_agent: string
+          p_withdrawal_id: string
+        }
+        Returns: undefined
+      }
       assert_ipg_staking_currency: {
         Args: { p_currency: string }
         Returns: undefined
@@ -16396,6 +16675,7 @@ export type Database = {
         Args: { _action?: string; _user_id: string }
         Returns: undefined
       }
+      asset_usd_price: { Args: { _asset_id: string }; Returns: number }
       atomic_badge_purchase: {
         Args: {
           p_badge_name: string
@@ -17154,6 +17434,7 @@ export type Database = {
         Args: { _address: string; _scope?: string }
         Returns: boolean
       }
+      jwt_role: { Args: Record<PropertyKey, never>; Returns: string }
       kyc_access_diagnostic: { Args: { _user_id: string }; Returns: Json }
       kyc_extract_storage_path: {
         Args: { p_bucket: string; p_value: string }
@@ -17268,6 +17549,10 @@ export type Database = {
       process_overdue_loan_payments: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      profile_is_restricted: {
+        Args: { _status: string; _susp: boolean }
+        Returns: boolean
       }
       publish_program_config: {
         Args: { p_config_id: string; p_operator_id: string }
@@ -17499,6 +17784,10 @@ export type Database = {
         Args: { p_referee_id: string; p_sponsor_id: string }
         Returns: string
       }
+      screen_custodial_withdrawal: {
+        Args: { p_device_id: string; p_ip: string; p_withdrawal_id: string }
+        Returns: Json
+      }
       select_draw_winners: { Args: { p_draw_id: string }; Returns: Json }
       set_withdrawal_circuit_breaker: {
         Args: {
@@ -17702,6 +17991,11 @@ export type Database = {
             Returns: Json
           }
       verify_transfer_recipient: { Args: { p_email: string }; Returns: Json }
+      withdrawal_block_reason: { Args: { _user_id: string }; Returns: string }
+      withdrawal_cooldown_reason: {
+        Args: { _user_id: string }
+        Returns: string
+      }
     }
     Enums: {
       announcement_type: "carousel" | "ticker"

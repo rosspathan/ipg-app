@@ -452,6 +452,7 @@ const TransferScreen = () => {
             body: {
               asset_symbol: selectedAsset,
               amount: amountNum,
+              device_id: localStorage.getItem('device_id') || '',
               // NOTE: to_address intentionally omitted — server derives from user's registered wallet
             },
           }

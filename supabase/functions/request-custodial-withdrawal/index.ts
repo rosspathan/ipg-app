@@ -380,13 +380,29 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Device/IP screening + large-amount multi-admin review
+    let underReview = false;
+    let reviewReasons: string[] = [];
+    if (result.withdrawal_id) {
+      const deviceId = typeof (body as any).device_id === 'string' ? String((body as any).device_id).slice(0, 100) : '';
+      const { data: screen, error: screenErr } = await adminClient.rpc('screen_custodial_withdrawal', {
+        p_withdrawal_id: result.withdrawal_id, p_ip: clientIp, p_device_id: deviceId,
+      });
+      if (screenErr) console.error('[request-custodial-withdrawal] screening error:', screenErr);
+      underReview = screenErr ? true : !!screen?.under_review;
+      reviewReasons = screen?.reasons || [];
+    }
+
     console.log(`[request-custodial-withdrawal] ✓ Created withdrawal ${result.withdrawal_id} (liquidity: ${liquidityStatus})`);
 
     // Determine user-facing status detail based on liquidity
     let statusDetail = 'Queued for hot wallet processing';
     let userMessage = 'Withdrawal request submitted. It will be processed shortly.';
 
-    if (liquidityStatus === 'awaiting_liquidity') {
+    if (underReview) {
+      statusDetail = 'Awaiting security review';
+      userMessage = 'Withdrawal submitted. For your safety it needs an admin security review before it is sent.';
+    } else if (liquidityStatus === 'awaiting_liquidity') {
       statusDetail = 'Awaiting hot wallet liquidity';
       userMessage = `Withdrawal accepted but temporarily queued — the hot wallet is being replenished for ${asset_symbol}. You will be notified when it is sent.`;
     }
@@ -419,7 +435,9 @@ Deno.serve(async (req) => {
       fee: result.fee,
       new_balance: result.new_available,
       to_address: destinationAddress,
-      status: 'pending',
+      status: underReview ? 'awaiting_review' : 'pending',
+      under_review: underReview,
+      review_reasons: reviewReasons,
       liquidity_status: liquidityStatus,
       status_detail: statusDetail,
       message: userMessage,

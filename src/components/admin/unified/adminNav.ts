@@ -216,6 +216,7 @@ export const adminNavGroups: AdminNavGroup[] = [
     icon: Settings,
     items: [
       { title: "Security Events", url: "/admin/security-events", icon: ShieldAlert, keywords: ["audit", "ban", "withdrawal", "fraud", "anomaly"] },
+      { title: "Withdrawal Reviews", url: "/admin/withdrawal-reviews", icon: ShieldAlert, keywords: ["approve", "multisig", "review", "large", "device"] },
       { title: "Settings", url: "/admin/settings", icon: Settings },
       { title: "Mobile Linking", url: "/admin/mobile-linking", icon: Smartphone },
       { title: "Database Cleanup", url: "/admin/database-cleanup", icon: Trash2 },

@@ -51,6 +51,7 @@ import AdminDashboardClean from "./pages/admin/AdminDashboardClean";
 import AdminDashboardUnified from "./pages/admin/AdminDashboardUnified";
 const AdminDashboardHome = React.lazy(() => import("./pages/admin/AdminDashboardHome"));
 const AdminSecurityEvents = React.lazy(() => import("./pages/admin/AdminSecurityEvents"));
+const AdminWithdrawalReviews = React.lazy(() => import("./pages/admin/AdminWithdrawalReviews"));
 const AdminTokenManagement = React.lazy(() => import("./pages/admin/AdminTokenManagement"));
 import AdminUsersClean from "./pages/admin/AdminUsersClean";
 import AdminProgramsClean from "./pages/admin/AdminProgramsClean";
@@ -624,6 +625,7 @@ function AppContent() {
                 <Route path="dashboard" element={<React.Suspense fallback={<LoadingFallback />}><AdminDashboardHome /></React.Suspense>} />
                 <Route path="dashboard/legacy" element={<AdminDashboardUnified />} />
                 <Route path="security-events" element={<React.Suspense fallback={<LoadingFallback />}><AdminSecurityEvents /></React.Suspense>} />
+                <Route path="withdrawal-reviews" element={<React.Suspense fallback={<LoadingFallback />}><AdminWithdrawalReviews /></React.Suspense>} />
                 <Route path="tokens" element={<React.Suspense fallback={<LoadingFallback />}><AdminTokenManagement /></React.Suspense>} />
                 
                 {/* Users Management */}
