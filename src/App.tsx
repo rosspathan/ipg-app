@@ -531,7 +531,7 @@ function AppContent() {
                 </React.Suspense>
               }
             />
-            <Route path="wallet" element={<HomePageRebuilt />} />
+            <<Route path="wallet" element={<WalletPage />} />
             <Route path="wallet/crypto" element={<CryptoWalletPage />} />
             <Route path="wallet/onchain" element={<OnchainWalletPage />} />
             <Route path="wallet/deposit" element={<DepositScreen />} />
