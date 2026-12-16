@@ -26,10 +26,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 // Loading fallback component for Suspense
 function LoadingFallback() {
   return (
-    <div 
-      className="h-screen w-full flex items-center justify-center bg-background"
-      style={{ height: '100dvh' }}
-    >
+    <div className="h-screen w-full flex items-center justify-center bg-background" style={{ height: "100dvh" }}>
       <div className="text-center space-y-4">
         <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto" />
         <p className="text-sm text-muted-foreground">Loading...</p>
@@ -207,7 +204,6 @@ const PurchaseHistoryPage = React.lazy(() => import("./pages/programs/PurchaseHi
 // History Pages
 const LoansHistoryPage = React.lazy(() => import("./pages/programs/LoansHistoryPage"));
 
-
 // Admin Pages
 import AdminLogin from "./pages/admin/AdminLogin";
 const AdminDashboard = React.lazy(() => import("./pages/AdminDashboard"));
@@ -253,7 +249,6 @@ import { WalletPage } from "@/pages/astra/WalletPage";
 import { OnchainWalletPage } from "@/pages/astra/OnchainWalletPage";
 import CryptoWalletPage from "@/pages/astra/CryptoWalletPage";
 
-
 import { AstraLayout } from "@/layouts/AstraLayout";
 import { HomePageRebuilt } from "@/pages/astra/HomePageRebuilt";
 import { ReferralCaptureGuard } from "@/components/ReferralCaptureGuard";
@@ -283,7 +278,6 @@ import { SupportPage } from "@/pages/SupportPage";
 // Phase 3 & 4 User Programs
 const ReferralsPageAstra = React.lazy(() => import("./pages/astra/ReferralsPage"));
 
-
 const TeamReferralsPageNew = React.lazy(() => import("./pages/programs/TeamReferralsPageNew"));
 const StakingPageNewV2 = React.lazy(() => import("./pages/programs/StakingPageNew"));
 const TradingPageNew = React.lazy(() => import("./pages/programs/TradingPageNew"));
@@ -294,7 +288,6 @@ const BSKPromotionsPageNew = React.lazy(() => import("./pages/programs/BSKPromot
 const LoansPage = React.lazy(() => import("./pages/astra/LoansPage"));
 const LoansOverviewPage = React.lazy(() => import("./pages/LoansOverviewPage"));
 const LoanDetailsPageUser = React.lazy(() => import("./pages/programs/LoanDetailsPage"));
-
 
 const queryClient = new QueryClient();
 
@@ -332,28 +325,28 @@ function AppContent() {
     const initSession = async () => {
       try {
         // SECURITY: Remove insecure localStorage entries on app start
-        const { cleanupInsecureStorage } = await import('@/utils/securityCleanup');
+        const { cleanupInsecureStorage } = await import("@/utils/securityCleanup");
         cleanupInsecureStorage();
-        
-        const { SessionManager } = await import('@/services/SessionManager');
-        
+
+        const { SessionManager } = await import("@/services/SessionManager");
+
         // Setup auth listener
         SessionManager.setupAuthListener();
-        
+
         // Initialize session state with timeout fallback to avoid infinite spinner
         const initPromise = SessionManager.initialize();
         const timeoutPromise = new Promise<void>((resolve) => setTimeout(resolve, 4000));
         const result = await Promise.race([initPromise, timeoutPromise]);
         if (result === undefined) {
           // Race resolved by timeout - continue rendering, background init will finalize state
-          console.warn('[App] Session initialization timed out, proceeding with background init');
+          console.warn("[App] Session initialization timed out, proceeding with background init");
         }
       } catch (e) {
-        console.error('[App] Initialization error:', e);
+        console.error("[App] Initialization error:", e);
       } finally {
         setSessionInitialized(true);
         // Kick off a background ensure-init in case we timed out
-        import('@/services/SessionManager').then(({ SessionManager }) => {
+        import("@/services/SessionManager").then(({ SessionManager }) => {
           setTimeout(() => SessionManager.initialize(), 0);
         });
       }
@@ -373,7 +366,7 @@ function AppContent() {
       </div>
     );
   }
-  
+
   return (
     <>
       <AppStateManager />
@@ -389,36 +382,48 @@ function AppContent() {
           <Route path="/auth/signup" element={<SignupScreen />} />
           <Route path="/auth/login" element={<LoginScreen />} />
           <Route path="/auth/check-email" element={<CheckEmailScreen />} />
-          <Route path="/auth/import-wallet" element={
-            <AuthProviderUser>
-              <React.Suspense fallback={<LoadingFallback />}>
-                {React.createElement(React.lazy(() => import('./pages/auth/ImportWalletAuth')))}
-              </React.Suspense>
-            </AuthProviderUser>
-          } />
-          <Route path="/auth/import-wallet-backup" element={
-            <AuthProviderUser>
-              <React.Suspense fallback={<LoadingFallback />}>
-                {React.createElement(React.lazy(() => import('./pages/auth/ImportWalletBackup')))}
-              </React.Suspense>
-            </AuthProviderUser>
-          } />
+          <Route
+            path="/auth/import-wallet"
+            element={
+              <AuthProviderUser>
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/auth/ImportWalletAuth")))}
+                </React.Suspense>
+              </AuthProviderUser>
+            }
+          />
+          <Route
+            path="/auth/import-wallet-backup"
+            element={
+              <AuthProviderUser>
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/auth/ImportWalletBackup")))}
+                </React.Suspense>
+              </AuthProviderUser>
+            }
+          />
           <Route path="/auth/forgot-password" element={<ForgotPasswordScreen />} />
           <Route path="/auth/verify-reset-code" element={<VerifyResetCodeScreen />} />
           <Route path="/auth/reset-password" element={<ResetPasswordScreen />} />
           <Route path="/auth/recover" element={<RecoverWalletScreen />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="/auth/lock" element={
-            <AuthProviderUser>
-              <AppLockScreen />
-            </AuthProviderUser>
-          } />
-          <Route path="/auth/wallet-unlocked" element={
-            <AuthProviderUser>
-              <WalletUnlockedScreen />
-            </AuthProviderUser>
-          } />
-          
+          <Route
+            path="/auth/lock"
+            element={
+              <AuthProviderUser>
+                <AppLockScreen />
+              </AuthProviderUser>
+            }
+          />
+          <Route
+            path="/auth/wallet-unlocked"
+            element={
+              <AuthProviderUser>
+                <WalletUnlockedScreen />
+              </AuthProviderUser>
+            }
+          />
+
           {/* Legacy redirects */}
           <Route path="/lock" element={<Navigate to="/auth/lock" replace />} />
           <Route path="/lock/setup-pin" element={<Navigate to="/onboarding/security" replace />} />
@@ -429,41 +434,62 @@ function AppContent() {
 
           {/* Onboarding Flow - Post-authentication */}
           <Route path="/onboarding" element={<Navigate to="/" replace />} />
-          <Route path="/onboarding/account-created" element={
-            <AuthProviderUser>
-              <AccountCreatedCelebration />
-            </AuthProviderUser>
-          } />
-          <Route path="/onboarding/wallet" element={
-            <AuthProviderUser>
-              <OnboardingFlow />
-            </AuthProviderUser>
-          } />
-          <Route path="/onboarding/wallet/create" element={
-            <AuthProviderUser>
-              <OnboardingFlow />
-            </AuthProviderUser>
-          } />
-          <Route path="/onboarding/wallet/import" element={
-            <AuthProviderUser>
-              <OnboardingFlow />
-            </AuthProviderUser>
-          } />
-          <Route path="/onboarding/security" element={
-            <AuthProviderUser>
-              <OnboardingFlow />
-            </AuthProviderUser>
-          } />
-          <Route path="/onboarding/biometric" element={
-            <AuthProviderUser>
-              <OnboardingFlow />
-            </AuthProviderUser>
-          } />
-          <Route path="/onboarding/success" element={
-            <AuthProviderUser>
-              <OnboardingFlow />
-            </AuthProviderUser>
-          } />
+          <Route
+            path="/onboarding/account-created"
+            element={
+              <AuthProviderUser>
+                <AccountCreatedCelebration />
+              </AuthProviderUser>
+            }
+          />
+          <Route
+            path="/onboarding/wallet"
+            element={
+              <AuthProviderUser>
+                <OnboardingFlow />
+              </AuthProviderUser>
+            }
+          />
+          <Route
+            path="/onboarding/wallet/create"
+            element={
+              <AuthProviderUser>
+                <OnboardingFlow />
+              </AuthProviderUser>
+            }
+          />
+          <Route
+            path="/onboarding/wallet/import"
+            element={
+              <AuthProviderUser>
+                <OnboardingFlow />
+              </AuthProviderUser>
+            }
+          />
+          <Route
+            path="/onboarding/security"
+            element={
+              <AuthProviderUser>
+                <OnboardingFlow />
+              </AuthProviderUser>
+            }
+          />
+          <Route
+            path="/onboarding/biometric"
+            element={
+              <AuthProviderUser>
+                <OnboardingFlow />
+              </AuthProviderUser>
+            }
+          />
+          <Route
+            path="/onboarding/success"
+            element={
+              <AuthProviderUser>
+                <OnboardingFlow />
+              </AuthProviderUser>
+            }
+          />
           <Route path="/recovery/verify" element={<RecoveryVerifyScreen />} />
           <Route path="/wallet-selection" element={<WalletSelectionScreen />} />
 
@@ -472,330 +498,1068 @@ function AppContent() {
           <Route path="/auth/register" element={<Navigate to="/auth/signup" replace />} />
           <Route path="/auth/verify-code" element={<Navigate to="/auth/login" replace />} />
 
-              {/* Legacy User App removed */}
-              <Route path="/app-legacy/*" element={<RemovedPage home="/app/home" removed="Legacy user routes have been removed." />} />
+          {/* Legacy User App removed */}
+          <Route
+            path="/app-legacy/*"
+            element={<RemovedPage home="/app/home" removed="Legacy user routes have been removed." />}
+          />
 
-              {/* User App Routes - New Astra Design System */}
-              <Route path="/app/*" element={
-                <AuthProviderUser>
-                  <UserRoute>
-                    <AppLockGuard>
-                      <UnlockGate>
-                        <ReferralCaptureGuard>
-                          <AstraLayout />
-                        </ReferralCaptureGuard>
-                      </UnlockGate>
-                    </AppLockGuard>
-                  </UserRoute>
-                </AuthProviderUser>
-              }>
-              <Route index element={<Navigate to="/app/home" replace />} />
-              <Route path="home" element={<WalletPage />} />
-              <Route path="home/history" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/OnchainHistoryPage')))}</React.Suspense>} />
-              <Route path="wallet" element={<HomePageRebuilt />} />
-              <Route path="wallet/crypto" element={<CryptoWalletPage />} />
-              <Route path="wallet/onchain" element={<OnchainWalletPage />} />
-              <Route path="wallet/deposit" element={<DepositScreen />} />
-              <Route path="wallet/withdraw" element={<WithdrawScreen />} />
-              <Route path="wallet/send" element={<SendScreen />} />
-              <Route path="wallet/transfer" element={<TransferScreen />} />
-              <Route path="wallet/transfer-history" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/InternalTransferHistoryPage')))}</React.Suspense>} />
-              <Route path="wallet/history" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/OnchainHistoryPage')))}</React.Suspense>} />
-              <Route path="wallet/history/onchain" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/OnchainHistoryPage')))}</React.Suspense>} />
-              <Route path="wallet/history/crypto" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/CryptoHistoryPage')))}</React.Suspense>} />
-              <Route path="wallet/history/bsk" element={<HistoryScreen />} />
-              <Route path="wallet/loan" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/wallet/USDILoanPage').then(m => ({ default: m.USDILoanPage }))))}</React.Suspense>} />
-              <Route path="history/crypto" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/CryptoHistoryPage')))}</React.Suspense>} />
-              <Route path="programs" element={<ProgramsScreen />} />
-              <Route path="programs/:programKey" element={<ProgramDetailPage />} />
-              <Route path="trade" element={<TradingOverview />} />
-              <Route path="trade/:symbol" element={<TradingPairPage />} />
-              <Route path="trade-pro" element={<React.Suspense fallback={<LoadingFallback />}><TradingPro /></React.Suspense>} />
-              <Route path="trading" element={<Navigate to="/app/trade" replace />} />
-              <Route path="swap" element={<SwapScreen />} />
-              <Route path="scratch-cards" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/ScratchCardsPage')))}</React.Suspense>} />
-              
-              {/* On-chain Crypto Staking */}
-              <Route path="staking" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/CryptoStakingScreen')))}</React.Suspense>} />
-              <Route path="staking/:planId" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/CryptoStakingPlanDetail')))}</React.Suspense>} />
-              <Route path="staking/deposit" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/StakingDepositScreen')))}</React.Suspense>} />
-              <Route path="staking/withdraw" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/StakingWithdrawScreen')))}</React.Suspense>} />
-              
-              {/* Profile Hub */}
-              <Route path="profile" element={<ProfileHub />} />
-              <Route path="profile/kyc" element={<React.Suspense fallback={<LoadingFallback />}><KycWizardV2 /></React.Suspense>} />
-              <Route path="profile/kyc/legacy" element={<KYCSubmissionSimple />} />
-              <Route path="profile/id-card" element={<IDCardPage />} />
-              <Route path="profile/security" element={<SecurityPage />} />
-              <Route path="profile/notify" element={<NotificationsPage />} />
-              <Route path="profile/settings" element={<SettingsPage />} />
-              <Route path="profile/referrals" element={<React.Suspense fallback={<LoadingFallback />}><ReferralsPageAstra /></React.Suspense>} />
-              <Route path="profile/claim-referral" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/ClaimReferralCodePage')))}</React.Suspense>} />
-              <Route path="support" element={<SupportPage />} />
-              <Route path="wallet" element={<HomePageRebuilt />} />
-                
-                {/* Programs - All with BSK Balance Checks */}
-                <Route path="programs/ad-mining" element={<Navigate to="/app/programs" replace />} />
-                <Route path="programs/advertising" element={<Navigate to="/app/programs" replace />} />
-                <Route path="programs/lucky-draw" element={<Navigate to="/app/programs" replace />} />
-                <Route path="programs/lucky-draw/tickets" element={<Navigate to="/app/programs" replace />} />
-                <Route path="programs/spin" element={<Navigate to="/app/programs" replace />} />
-                <Route path="spin/history" element={<Navigate to="/app/programs" replace />} />
-                <Route path="programs/team-referrals" element={<React.Suspense fallback={<LoadingFallback />}><TeamReferralsNew /></React.Suspense>} />
-                <Route path="programs/team-referrals/team" element={<React.Suspense fallback={<LoadingFallback />}><TeamTreeView /></React.Suspense>} />
-                <Route path="programs/team-referrals/earnings" element={<React.Suspense fallback={<LoadingFallback />}><CommissionHistory /></React.Suspense>} />
-                <Route path="programs/team-referrals/vip-milestone-history" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/programs/VIPMilestoneHistoryPage')))}</React.Suspense>} />
-                <Route path="programs/staking" element={<Navigate to="/app/staking" replace />} />
-                <Route path="programs/trading" element={<React.Suspense fallback={<LoadingFallback />}><TradingPageNew /></React.Suspense>} />
-                <Route path="programs/insurance" element={<Navigate to="/app/programs" replace />} />
-                <Route path="programs/bsk-loans" element={<Navigate to="/app/programs" replace />} />
-                <Route path="programs/bsk-promotions" element={<React.Suspense fallback={<LoadingFallback />}><BSKPromotionsPage /></React.Suspense>} />
-                
-                {/* Legacy program routes */}
-                <Route path="programs/ads" element={<Navigate to="/app/programs" replace />} />
-                <Route path="programs/referrals" element={<Navigate to="/app/programs/team-referrals" replace />} />
-                <Route path="programs/loans" element={<Navigate to="/app/programs" replace />} />
-                
-                {/* Loans (user portfolio) */}
-                <Route
-                  path="loans/*"
-                  element={
-                    <React.Suspense fallback={<LoadingFallback />}>
-                      <LoansOverviewPage />
-                    </React.Suspense>
-                  }
-                />
-                <Route
-                  path="loans/details"
-                  element={
-                    <React.Suspense fallback={<LoadingFallback />}>
-                      <LoanDetailsPageUser />
-                    </React.Suspense>
-                  }
-                />
-                <Route
-                  path="loans/history"
-                  element={
-                    <React.Suspense fallback={<LoadingFallback />}>
-                      <LoansHistoryPage />
-                    </React.Suspense>
-                  }
-                />
-                
-                <Route path="programs/bsk-bonus" element={<React.Suspense fallback={<LoadingFallback />}><OneTimePurchasePage /></React.Suspense>} />
-                <Route path="programs/bsk-purchase-history" element={<React.Suspense fallback={<LoadingFallback />}><PurchaseHistoryPage /></React.Suspense>} />
-                <Route path="programs/staking/:id" element={<Navigate to="/app/staking" replace />} />
-                <Route path="programs/staking/:poolId/submit" element={<Navigate to="/app/staking" replace />} />
-                <Route path="programs/bsk" element={<BSKWalletPage />} />
-                <Route path="programs/bsk/history" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/BSKWalletHistoryPage')))}</React.Suspense>} />
-                <Route path="programs/bsk-purchase-manual" element={<ManualBSKPurchaseScreen />} />
-                <Route path="programs/crypto-conversion" element={<CryptoConversionScreen />} />
-                <Route path="programs/bsk-withdraw" element={<BSKWithdrawScreen />} />
-                <Route path="programs/bsk-transfer" element={<BSKTransferScreen />} />
-                <Route path="programs/bsk-migrate" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/astra/BSKMigratePage').then(m => ({ default: m.BSKMigratePage }))))}</React.Suspense>} />
-                <Route path="programs/achievements" element={<GamificationScreen />} />
-                <Route path="programs/badge-subscription" element={<BadgeSubscriptionScreen />} />
-                <Route path="badge-subscription" element={<BadgeSubscriptionScreen />} />
-                
-                {/* Insurance Routes removed */}
-                <Route path="insurance" element={<Navigate to="/app/programs" replace />} />
-                <Route path="insurance/*" element={<Navigate to="/app/programs" replace />} />
-                
-                <Route path="design-review" element={<DesignReview />} />
-                {/* Unknown Astra sub-route */}
-                <Route path="*" element={<NotFound />} />
-              </Route>
+          {/* User App Routes - New Astra Design System */}
+          <Route
+            path="/app/*"
+            element={
+              <AuthProviderUser>
+                <UserRoute>
+                  <AppLockGuard>
+                    <UnlockGate>
+                      <ReferralCaptureGuard>
+                        <AstraLayout />
+                      </ReferralCaptureGuard>
+                    </UnlockGate>
+                  </AppLockGuard>
+                </UserRoute>
+              </AuthProviderUser>
+            }
+          >
+            <Route index element={<Navigate to="/app/home" replace />} />
+            <Route path="home" element={<WalletPage />} />
+            <Route
+              path="home/history"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/OnchainHistoryPage")))}
+                </React.Suspense>
+              }
+            />
+            <Route path="wallet" element={<HomePageRebuilt />} />
+            <Route path="wallet/crypto" element={<CryptoWalletPage />} />
+            <Route path="wallet/onchain" element={<OnchainWalletPage />} />
+            <Route path="wallet/deposit" element={<DepositScreen />} />
+            <Route path="wallet/withdraw" element={<WithdrawScreen />} />
+            <Route path="wallet/send" element={<SendScreen />} />
+            <Route path="wallet/transfer" element={<TransferScreen />} />
+            <Route
+              path="wallet/transfer-history"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/InternalTransferHistoryPage")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="wallet/history"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/OnchainHistoryPage")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="wallet/history/onchain"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/OnchainHistoryPage")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="wallet/history/crypto"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/CryptoHistoryPage")))}
+                </React.Suspense>
+              }
+            />
+            <Route path="wallet/history/bsk" element={<HistoryScreen />} />
+            <Route
+              path="wallet/loan"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(
+                    React.lazy(() => import("./pages/wallet/USDILoanPage").then((m) => ({ default: m.USDILoanPage }))),
+                  )}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="history/crypto"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/CryptoHistoryPage")))}
+                </React.Suspense>
+              }
+            />
+            <Route path="programs" element={<ProgramsScreen />} />
+            <Route path="programs/:programKey" element={<ProgramDetailPage />} />
+            <Route path="trade" element={<TradingOverview />} />
+            <Route path="trade/:symbol" element={<TradingPairPage />} />
+            <Route
+              path="trade-pro"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <TradingPro />
+                </React.Suspense>
+              }
+            />
+            <Route path="trading" element={<Navigate to="/app/trade" replace />} />
+            <Route path="swap" element={<SwapScreen />} />
+            <Route
+              path="scratch-cards"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/ScratchCardsPage")))}
+                </React.Suspense>
+              }
+            />
 
-              {/* Admin Authentication */}
-              <Route path="/admin/login" element={
-                <AuthProviderAdmin>
-                  <AdminLogin />
-                </AuthProviderAdmin>
-              } />
+            {/* On-chain Crypto Staking */}
+            <Route
+              path="staking"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/CryptoStakingScreen")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="staking/:planId"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/CryptoStakingPlanDetail")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="staking/deposit"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/StakingDepositScreen")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="staking/withdraw"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/StakingWithdrawScreen")))}
+                </React.Suspense>
+              }
+            />
 
-              {/* Admin Console Routes - Unified World-Class DS */}
-              <Route path="/admin/*" element={
-                <AuthProviderAdmin>
-                  <AdminRouteNew>
-                    <AdminLayoutUnified />
-                  </AdminRouteNew>
-                </AuthProviderAdmin>
-              }>
-                <Route index element={<React.Suspense fallback={<LoadingFallback />}><AdminDashboardHome /></React.Suspense>} />
-                <Route path="dashboard" element={<React.Suspense fallback={<LoadingFallback />}><AdminDashboardHome /></React.Suspense>} />
-                <Route path="dashboard/legacy" element={<AdminDashboardUnified />} />
-                <Route path="security-events" element={<React.Suspense fallback={<LoadingFallback />}><AdminSecurityEvents /></React.Suspense>} />
-                <Route path="withdrawal-reviews" element={<React.Suspense fallback={<LoadingFallback />}><AdminWithdrawalReviews /></React.Suspense>} />
-                <Route path="tokens" element={<React.Suspense fallback={<LoadingFallback />}><AdminTokenManagement /></React.Suspense>} />
-                
-                {/* Users Management */}
-                <Route path="users" element={<React.Suspense fallback={<LoadingFallback />}><AdminUsersManagement /></React.Suspense>} />
-                <Route path="users-nova" element={<React.Suspense fallback={<LoadingFallback />}><AdminUsersManagementNova /></React.Suspense>} />
-                <Route path="users-clean" element={<AdminUsersClean />} />
-                
-                {/* Markets Management */}
-                <Route path="markets" element={<AdminMarketsNova />} />
-                <Route path="trading-orders" element={<React.Suspense fallback={<LoadingFallback />}><AdminTradingOrders /></React.Suspense>} />
-                <Route path="trading-engine" element={<React.Suspense fallback={<LoadingFallback />}><AdminTradingEngine /></React.Suspense>} />
-                <Route path="trading-reconciliation" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminTradingReconciliation')))}</React.Suspense>} />
-                <Route path="trading-full-report" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminTradingFullReport')))}</React.Suspense>} />
-                <Route path="trading-forensic" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminTradingForensicAudit')))}</React.Suspense>} />
-                <Route path="hot-wallet-live" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminHotWalletLive')))}</React.Suspense>} />
-                <Route path="hot-wallet-audit" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminHotWalletAudit')))}</React.Suspense>} />
-                <Route path="hot-wallet-solvency" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminHotWalletSolvency')))}</React.Suspense>} />
-                <Route path="phantom-report" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/PhantomAccountsReport')))}</React.Suspense>} />
-                
-                {/* BSK Management */}
-                <Route path="bsk-management" element={<AdminBSKManagementNova />} />
-                <Route path="bsk-send" element={<AdminBSKTransferSend />} />
-                <Route path="bsk-transfer-history" element={<AdminBSKTransferHistory />} />
-                <Route path="bsk-loans" element={<AdminBSKLoansNova />} />
-                <Route path="loan-audit" element={<React.Suspense fallback={<LoadingFallback />}><AdminLoanAuditPage /></React.Suspense>} />
-                <Route path="bsk-manual-purchases" element={<AdminManualPurchasesScreen />} />
-                <Route path="crypto-conversions" element={<AdminCryptoConversionsScreen />} />
-                <Route path="bsk-withdrawals" element={<AdminBSKWithdrawalsScreen />} />
-                <Route path="crypto-withdrawals" element={<AdminCryptoWithdrawalsScreen />} />
-                <Route path="badge-commissions" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/BadgeCommissions')))}</React.Suspense>} />
-                <Route path="announcements" element={<React.Suspense fallback={<LoadingFallback />}><AdminAnnouncementsManager /></React.Suspense>} />
-                
-                {/* Programs */}
-                <Route path="programs" element={<AdminProgramsClean />} />
-                <Route path="programs/economics" element={<React.Suspense fallback={<LoadingFallback />}><ProgramEconomicsDashboard /></React.Suspense>} />
-                <Route path="programs/economics/analytics" element={<React.Suspense fallback={<LoadingFallback />}><ProgramEconomicsAnalytics /></React.Suspense>} />
-                <Route path="program-economics-analytics" element={<React.Suspense fallback={<LoadingFallback />}><ProgramEconomicsAnalytics /></React.Suspense>} />
-                <Route path="programs/control-center" element={<React.Suspense fallback={<LoadingFallback />}><ProgramControlCenter /></React.Suspense>} />
-                <Route path="programs/templates" element={<React.Suspense fallback={<LoadingFallback />}><ProgramTemplates /></React.Suspense>} />
-                <Route path="programs/analytics" element={<React.Suspense fallback={<LoadingFallback />}><AdminProgramAnalytics /></React.Suspense>} />
-                <Route path="programs/editor/new" element={<React.Suspense fallback={<LoadingFallback />}><AdminProgramEditorClean /></React.Suspense>} />
-                <Route path="programs/editor/:id" element={<React.Suspense fallback={<LoadingFallback />}><AdminProgramEditorClean /></React.Suspense>} />
-                <Route path="programs/control" element={<React.Suspense fallback={<LoadingFallback />}><AdminProgramsControl /></React.Suspense>} />
-                <Route path="programs/control/ad-mining/:moduleId?" element={<Navigate to="/admin/programs/control" replace />} />
-                <Route path="programs/control/lucky-draw/:moduleId?" element={<Navigate to="/admin/programs/control" replace />} />
-                <Route path="programs/control/spin-wheel/:moduleId?" element={<Navigate to="/admin/programs/control" replace />} />
-                <Route path="programs/control/staking/:moduleId?" element={<React.Suspense fallback={<LoadingFallback />}><StakingControlPanel /></React.Suspense>} />
-                <Route path="programs/control/insurance/:moduleId?" element={<Navigate to="/admin/programs/control" replace />} />
-                <Route path="programs/control/loans/:moduleId?" element={<AdminBSKLoansNova />} />
-                <Route path="programs/control/trading/:moduleId?" element={<React.Suspense fallback={<LoadingFallback />}><TradingControlPanel /></React.Suspense>} />
-                <Route path="programs/control/badges/:moduleId?" element={<React.Suspense fallback={<LoadingFallback />}><BadgesControlPanel /></React.Suspense>} />
-                <Route path="programs/control/referrals/:moduleId?" element={<React.Suspense fallback={<LoadingFallback />}><ReferralsControlPanel /></React.Suspense>} />
-                
-                {/* Gamification & Programs */}
-                <Route path="spin" element={<AdminSpinNova />} />
-                <Route path="staking" element={<AdminStakingNova />} />
-                <Route path="ipg-staking" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminIPGStaking')))}</React.Suspense>} />
-                <Route path="badge-qualification" element={<BadgeQualificationAdmin />} />
-                <Route path="subscriptions" element={<AdminSubscriptionsNova />} />
-                <Route path="insurance" element={<Navigate to="/admin/programs/control" replace />} />
-                <Route path="lucky-draw" element={<Navigate to="/admin/programs/control" replace />} />
-                <Route path="purchase-bonus" element={<AdminPurchaseBonusScreen />} />
-                <Route path="one-time-offers" element={<React.Suspense fallback={<LoadingFallback />}><AdminOneTimeOffersPage /></React.Suspense>} />
-                <Route path="offer-purchase-history" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminOfferPurchaseHistory')))}</React.Suspense>} />
-                <Route path="audit-logs" element={<React.Suspense fallback={<LoadingFallback />}><AuditLogsPage /></React.Suspense>} />
-                <Route path="referrals" element={<AdminTeamReferralsScreen />} />
-                <Route path="team-referrals" element={<AdminTeamReferralsScreen />} />
-                <Route path="50-level-referrals" element={<Admin50LevelReferrals />} />
-                <Route path="manual-referral-assignment" element={<ManualReferralAssignment />} />
-                <Route path="retroactive-commission-fix" element={<RetroactiveCommissionFix />} />
-                <Route path="tree-health" element={<TreeHealthDashboard />} />
-                <Route path="missing-referrals" element={<MissingReferralsManager />} />
-                <Route path="referral-debugger" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/ReferralDebugger')))}</React.Suspense>} />
-                <Route path="funding" element={<AdminFunding />} />
-                <Route path="currency" element={<CurrencyControlCenter />} />
-                <Route path="transactions" element={<TransactionControlCenter />} />
-                <Route path="users/financial" element={<UserFinancialManagement />} />
-                
-                {/* Reports & Settings */}
-                <Route path="ads" element={<AdminAdsScreen />} />
-                <Route path="carousel" element={<React.Suspense fallback={<LoadingFallback />}><AdminCarouselManager /></React.Suspense>} />
-                <Route path="programs/config" element={<React.Suspense fallback={<LoadingFallback />}><AdminProgramConfigEditor /></React.Suspense>} />
-                <Route path="settings" element={<AdminSettingsClean />} />
-                <Route path="system/health" element={<React.Suspense fallback={<LoadingFallback />}><AdminSystemHealth /></React.Suspense>} />
-                <Route path="kyc" element={<React.Suspense fallback={<LoadingFallback />}><KYCReviewConsoleV2 /></React.Suspense>} />
-                <Route path="kyc-review" element={<React.Suspense fallback={<LoadingFallback />}><KYCReviewConsoleV2 /></React.Suspense>} />
-                <Route path="kyc/legacy" element={<React.Suspense fallback={<LoadingFallback />}><KYCReviewNew /></React.Suspense>} />
-                <Route path="kyc/settings" element={<React.Suspense fallback={<LoadingFallback />}><AdminKYCSettings /></React.Suspense>} />
-                <Route path="kyc/verified" element={<React.Suspense fallback={<LoadingFallback />}><AdminVerifiedUsers /></React.Suspense>} />
-                
-                {/* Phase 5: Role & Badge Management */}
-                <Route path="roles" element={<React.Suspense fallback={<LoadingFallback />}><AdminRoleManagement /></React.Suspense>} />
-                <Route path="badges" element={<React.Suspense fallback={<LoadingFallback />}><AdminBadgeSystem /></React.Suspense>} />
-                
-                {/* Phase 6: BSK Management */}
-                <Route path="bsk" element={<React.Suspense fallback={<LoadingFallback />}><AdminBSKManagement /></React.Suspense>} />
-                <Route path="bsk-wallet-adjustment" element={<React.Suspense fallback={<LoadingFallback />}><AdminBSKWalletAdjustment /></React.Suspense>} />
-                <Route path="bsk-ledger" element={<React.Suspense fallback={<LoadingFallback />}><BSKLedgerViewer /></React.Suspense>} />
-                <Route path="bsk-ledger-complete" element={<React.Suspense fallback={<LoadingFallback />}><AdminBSKLedgerComplete /></React.Suspense>} />
-                <Route path="bsk-reconciliation" element={<React.Suspense fallback={<LoadingFallback />}><BSKReconciliation /></React.Suspense>} />
-                {/* Legacy /admin/bsk-onchain-migration removed 2026-04-17 — superseded by /admin/migration-control. Both route + edge function deleted to eliminate duplicate money-movement path. */}
-                <Route path="bsk-onchain-migration" element={<Navigate to="/admin/migration-control" replace />} />
-                <Route path="migration-control" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminMigrationControl')))}</React.Suspense>} />
-                <Route path="bsk-migration-audit" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/BSKMigrationAudit')))}</React.Suspense>} />
-                <Route path="bsk-migration-settings" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/BSKMigrationSettings')))}</React.Suspense>} />
-                <Route path="bsk-global-unlock" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminBSKGlobalUnlock')))}</React.Suspense>} />
-                {/* BSK Reports */}
-                <Route path="bsk-forensic-audit" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminBSKForensicAudit')))}</React.Suspense>} />
-                <Route path="bsk-migration-reports" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/BSKMigrationReports')))}</React.Suspense>} />
-                <Route path="bsk-loan-reports" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/BSKLoanReports')))}</React.Suspense>} />
-                <Route path="vip-milestones" element={<React.Suspense fallback={<LoadingFallback />}><VIPMilestoneMonitor /></React.Suspense>} />
-                
-                {/* Financial Management Routes - Phase 2-4 */}
-                <Route path="transactions" element={<TransactionControlCenter />} />
-                <Route path="users/financial" element={<UserFinancialManagement />} />
-                <Route path="reports" element={<FinancialReports />} />
-                <Route path="analytics" element={<FinancialAnalytics />} />
-                
-                <Route path="database-reset" element={<React.Suspense fallback={<LoadingFallback />}><AdminDatabaseReset /></React.Suspense>} />
-                <Route path="database-cleanup" element={<React.Suspense fallback={<LoadingFallback />}><AdminDatabaseCleanup /></React.Suspense>} />
-                <Route path="user-cleanup" element={<React.Suspense fallback={<LoadingFallback />}><AdminUserCleanup /></React.Suspense>} />
-                <Route path="orphaned-users-cleanup" element={<React.Suspense fallback={<LoadingFallback />}><OrphanedUsersCleanup /></React.Suspense>} />
-                <Route path="test-user-generator" element={<React.Suspense fallback={<LoadingFallback />}><AdminTestUserGenerator /></React.Suspense>} />
-                <Route path="mobile-linking" element={<React.Suspense fallback={<LoadingFallback />}><AdminMobileLinking /></React.Suspense>} />
-                <Route path="generate-hot-wallet" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/GenerateHotWallet')))}</React.Suspense>} />
-                <Route path="staking-wallet" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/StakingHotWalletAdmin')))}</React.Suspense>} />
-                <Route path="migration-hot-wallet" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/MigrationHotWalletAdmin')))}</React.Suspense>} />
-                <Route path="fees" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminFeeDashboard')))}</React.Suspense>} />
-                <Route path="fees-simple" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminFeeDashboard')))}</React.Suspense>} />
-                <Route path="fee-collections" element={<React.Suspense fallback={<LoadingFallback />}>{React.createElement(React.lazy(() => import('./pages/admin/AdminFeeCollections')))}</React.Suspense>} />
-              </Route>
+            {/* Profile Hub */}
+            <Route path="profile" element={<ProfileHub />} />
+            <Route
+              path="profile/kyc"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <KycWizardV2 />
+                </React.Suspense>
+              }
+            />
+            <Route path="profile/kyc/legacy" element={<KYCSubmissionSimple />} />
+            <Route path="profile/id-card" element={<IDCardPage />} />
+            <Route path="profile/security" element={<SecurityPage />} />
+            <Route path="profile/notify" element={<NotificationsPage />} />
+            <Route path="profile/settings" element={<SettingsPage />} />
+            <Route
+              path="profile/referrals"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <ReferralsPageAstra />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="profile/claim-referral"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/ClaimReferralCodePage")))}
+                </React.Suspense>
+              }
+            />
+            <Route path="support" element={<SupportPage />} />
+            <Route path="wallet" element={<HomePageRebuilt />} />
 
-              {/* Legacy Admin Console removed */}
-              <Route path="/admin-legacy/*" element={<RemovedPage admin home="/admin" removed="Legacy admin routes have been removed." />} />
+            {/* Programs - All with BSK Balance Checks */}
+            <Route path="programs/ad-mining" element={<Navigate to="/app/programs" replace />} />
+            <Route path="programs/advertising" element={<Navigate to="/app/programs" replace />} />
+            <Route path="programs/lucky-draw" element={<Navigate to="/app/programs" replace />} />
+            <Route path="programs/lucky-draw/tickets" element={<Navigate to="/app/programs" replace />} />
+            <Route path="programs/spin" element={<Navigate to="/app/programs" replace />} />
+            <Route path="spin/history" element={<Navigate to="/app/programs" replace />} />
+            <Route
+              path="programs/team-referrals"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <TeamReferralsNew />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/team-referrals/team"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <TeamTreeView />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/team-referrals/earnings"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <CommissionHistory />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/team-referrals/vip-milestone-history"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/programs/VIPMilestoneHistoryPage")))}
+                </React.Suspense>
+              }
+            />
+            <Route path="programs/staking" element={<Navigate to="/app/staking" replace />} />
+            <Route
+              path="programs/trading"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <TradingPageNew />
+                </React.Suspense>
+              }
+            />
+            <Route path="programs/insurance" element={<Navigate to="/app/programs" replace />} />
+            <Route path="programs/bsk-loans" element={<Navigate to="/app/programs" replace />} />
+            <Route
+              path="programs/bsk-promotions"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <BSKPromotionsPage />
+                </React.Suspense>
+              }
+            />
 
-              {/* Utility Routes */}
-              <Route path="/reset-password" element={<ResetPasswordScreen />} />
-              <Route path="/debug/admin-test" element={<AdminCredentialsTest />} />
+            {/* Legacy program routes */}
+            <Route path="programs/ads" element={<Navigate to="/app/programs" replace />} />
+            <Route path="programs/referrals" element={<Navigate to="/app/programs/team-referrals" replace />} />
+            <Route path="programs/loans" element={<Navigate to="/app/programs" replace />} />
 
+            {/* Loans (user portfolio) */}
+            <Route
+              path="loans/*"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <LoansOverviewPage />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="loans/details"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <LoanDetailsPageUser />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="loans/history"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <LoansHistoryPage />
+                </React.Suspense>
+              }
+            />
 
-              {/* Legacy user path redirects for deep links */}
-              <Route path="/wallet-home" element={<Navigate to="/app/wallet" replace />} />
-              <Route path="/wallet" element={<Navigate to="/app/wallet" replace />} />
-              <Route path="/deposit" element={<Navigate to="/app/wallet/deposit" replace />} />
-              <Route path="/withdraw" element={<Navigate to="/app/wallet/withdraw" replace />} />
-              <Route path="/send" element={<Navigate to="/app/wallet/send" replace />} />
-              <Route path="/transfer" element={<Navigate to="/app/wallet/transfer" replace />} />
-              <Route path="/history" element={<Navigate to="/app/wallet/history" replace />} />
-              <Route path="/markets" element={<Navigate to="/app/markets" replace />} />
-              <Route path="/trading" element={<Navigate to="/app/trade" replace />} />
-              <Route path="/swap" element={<Navigate to="/app/swap" replace />} />
-              <Route path="/programs" element={<Navigate to="/app/programs" replace />} />
-              <Route path="/staking" element={<Navigate to="/app/staking" replace />} />
-              <Route path="/referrals" element={<Navigate to="/app/programs/referrals" replace />} />
-              <Route path="/subscriptions" element={<Navigate to="/app/programs/subscriptions" replace />} />
-              <Route path="/insurance" element={<Navigate to="/app/programs" replace />} />
-              <Route path="/lucky-draw" element={<Navigate to="/app/programs" replace />} />
-              
-              {/* Public Program Hub Routes */}
-              <Route path="/programs-hub" element={<React.Suspense fallback={<LoadingFallback />}><ProgramsHub /></React.Suspense>} />
-              <Route path="/programs-hub/:key" element={<React.Suspense fallback={<LoadingFallback />}><ProgramDetail /></React.Suspense>} />
-              <Route path="/programs-hub/:key/participate" element={<React.Suspense fallback={<LoadingFallback />}><ProgramParticipate /></React.Suspense>} />
+            <Route
+              path="programs/bsk-bonus"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <OneTimePurchasePage />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/bsk-purchase-history"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <PurchaseHistoryPage />
+                </React.Suspense>
+              }
+            />
+            <Route path="programs/staking/:id" element={<Navigate to="/app/staking" replace />} />
+            <Route path="programs/staking/:poolId/submit" element={<Navigate to="/app/staking" replace />} />
+            <Route path="programs/bsk" element={<BSKWalletPage />} />
+            <Route
+              path="programs/bsk/history"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/BSKWalletHistoryPage")))}
+                </React.Suspense>
+              }
+            />
+            <Route path="programs/bsk-purchase-manual" element={<ManualBSKPurchaseScreen />} />
+            <Route path="programs/crypto-conversion" element={<CryptoConversionScreen />} />
+            <Route path="programs/bsk-withdraw" element={<BSKWithdrawScreen />} />
+            <Route path="programs/bsk-transfer" element={<BSKTransferScreen />} />
+            <Route
+              path="programs/bsk-migrate"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(
+                    React.lazy(() =>
+                      import("./pages/astra/BSKMigratePage").then((m) => ({ default: m.BSKMigratePage })),
+                    ),
+                  )}
+                </React.Suspense>
+              }
+            />
+            <Route path="programs/achievements" element={<GamificationScreen />} />
+            <Route path="programs/badge-subscription" element={<BadgeSubscriptionScreen />} />
+            <Route path="badge-subscription" element={<BadgeSubscriptionScreen />} />
 
-              {/* Redirect legacy /programs/* to /app/programs/* */}
-              <Route path="/programs/*" element={<PrefixRedirect prefix="/app" />} />
-              {/* 404 */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </RouterWrapper>
-        </>
+            {/* Insurance Routes removed */}
+            <Route path="insurance" element={<Navigate to="/app/programs" replace />} />
+            <Route path="insurance/*" element={<Navigate to="/app/programs" replace />} />
+
+            <Route path="design-review" element={<DesignReview />} />
+            {/* Unknown Astra sub-route */}
+            <Route path="*" element={<NotFound />} />
+          </Route>
+
+          {/* Admin Authentication */}
+          <Route
+            path="/admin/login"
+            element={
+              <AuthProviderAdmin>
+                <AdminLogin />
+              </AuthProviderAdmin>
+            }
+          />
+
+          {/* Admin Console Routes - Unified World-Class DS */}
+          <Route
+            path="/admin/*"
+            element={
+              <AuthProviderAdmin>
+                <AdminRouteNew>
+                  <AdminLayoutUnified />
+                </AdminRouteNew>
+              </AuthProviderAdmin>
+            }
+          >
+            <Route
+              index
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminDashboardHome />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="dashboard"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminDashboardHome />
+                </React.Suspense>
+              }
+            />
+            <Route path="dashboard/legacy" element={<AdminDashboardUnified />} />
+            <Route
+              path="security-events"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminSecurityEvents />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="withdrawal-reviews"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminWithdrawalReviews />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="tokens"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminTokenManagement />
+                </React.Suspense>
+              }
+            />
+
+            {/* Users Management */}
+            <Route
+              path="users"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminUsersManagement />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="users-nova"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminUsersManagementNova />
+                </React.Suspense>
+              }
+            />
+            <Route path="users-clean" element={<AdminUsersClean />} />
+
+            {/* Markets Management */}
+            <Route path="markets" element={<AdminMarketsNova />} />
+            <Route
+              path="trading-orders"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminTradingOrders />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="trading-engine"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminTradingEngine />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="trading-reconciliation"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminTradingReconciliation")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="trading-full-report"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminTradingFullReport")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="trading-forensic"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminTradingForensicAudit")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="hot-wallet-live"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminHotWalletLive")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="hot-wallet-audit"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminHotWalletAudit")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="hot-wallet-solvency"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminHotWalletSolvency")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="phantom-report"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/PhantomAccountsReport")))}
+                </React.Suspense>
+              }
+            />
+
+            {/* BSK Management */}
+            <Route path="bsk-management" element={<AdminBSKManagementNova />} />
+            <Route path="bsk-send" element={<AdminBSKTransferSend />} />
+            <Route path="bsk-transfer-history" element={<AdminBSKTransferHistory />} />
+            <Route path="bsk-loans" element={<AdminBSKLoansNova />} />
+            <Route
+              path="loan-audit"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminLoanAuditPage />
+                </React.Suspense>
+              }
+            />
+            <Route path="bsk-manual-purchases" element={<AdminManualPurchasesScreen />} />
+            <Route path="crypto-conversions" element={<AdminCryptoConversionsScreen />} />
+            <Route path="bsk-withdrawals" element={<AdminBSKWithdrawalsScreen />} />
+            <Route path="crypto-withdrawals" element={<AdminCryptoWithdrawalsScreen />} />
+            <Route
+              path="badge-commissions"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/BadgeCommissions")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="announcements"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminAnnouncementsManager />
+                </React.Suspense>
+              }
+            />
+
+            {/* Programs */}
+            <Route path="programs" element={<AdminProgramsClean />} />
+            <Route
+              path="programs/economics"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <ProgramEconomicsDashboard />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/economics/analytics"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <ProgramEconomicsAnalytics />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="program-economics-analytics"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <ProgramEconomicsAnalytics />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/control-center"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <ProgramControlCenter />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/templates"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <ProgramTemplates />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/analytics"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminProgramAnalytics />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/editor/new"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminProgramEditorClean />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/editor/:id"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminProgramEditorClean />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/control"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminProgramsControl />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/control/ad-mining/:moduleId?"
+              element={<Navigate to="/admin/programs/control" replace />}
+            />
+            <Route
+              path="programs/control/lucky-draw/:moduleId?"
+              element={<Navigate to="/admin/programs/control" replace />}
+            />
+            <Route
+              path="programs/control/spin-wheel/:moduleId?"
+              element={<Navigate to="/admin/programs/control" replace />}
+            />
+            <Route
+              path="programs/control/staking/:moduleId?"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <StakingControlPanel />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/control/insurance/:moduleId?"
+              element={<Navigate to="/admin/programs/control" replace />}
+            />
+            <Route path="programs/control/loans/:moduleId?" element={<AdminBSKLoansNova />} />
+            <Route
+              path="programs/control/trading/:moduleId?"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <TradingControlPanel />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/control/badges/:moduleId?"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <BadgesControlPanel />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/control/referrals/:moduleId?"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <ReferralsControlPanel />
+                </React.Suspense>
+              }
+            />
+
+            {/* Gamification & Programs */}
+            <Route path="spin" element={<AdminSpinNova />} />
+            <Route path="staking" element={<AdminStakingNova />} />
+            <Route
+              path="ipg-staking"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminIPGStaking")))}
+                </React.Suspense>
+              }
+            />
+            <Route path="badge-qualification" element={<BadgeQualificationAdmin />} />
+            <Route path="subscriptions" element={<AdminSubscriptionsNova />} />
+            <Route path="insurance" element={<Navigate to="/admin/programs/control" replace />} />
+            <Route path="lucky-draw" element={<Navigate to="/admin/programs/control" replace />} />
+            <Route path="purchase-bonus" element={<AdminPurchaseBonusScreen />} />
+            <Route
+              path="one-time-offers"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminOneTimeOffersPage />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="offer-purchase-history"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminOfferPurchaseHistory")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="audit-logs"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AuditLogsPage />
+                </React.Suspense>
+              }
+            />
+            <Route path="referrals" element={<AdminTeamReferralsScreen />} />
+            <Route path="team-referrals" element={<AdminTeamReferralsScreen />} />
+            <Route path="50-level-referrals" element={<Admin50LevelReferrals />} />
+            <Route path="manual-referral-assignment" element={<ManualReferralAssignment />} />
+            <Route path="retroactive-commission-fix" element={<RetroactiveCommissionFix />} />
+            <Route path="tree-health" element={<TreeHealthDashboard />} />
+            <Route path="missing-referrals" element={<MissingReferralsManager />} />
+            <Route
+              path="referral-debugger"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/ReferralDebugger")))}
+                </React.Suspense>
+              }
+            />
+            <Route path="funding" element={<AdminFunding />} />
+            <Route path="currency" element={<CurrencyControlCenter />} />
+            <Route path="transactions" element={<TransactionControlCenter />} />
+            <Route path="users/financial" element={<UserFinancialManagement />} />
+
+            {/* Reports & Settings */}
+            <Route path="ads" element={<AdminAdsScreen />} />
+            <Route
+              path="carousel"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminCarouselManager />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="programs/config"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminProgramConfigEditor />
+                </React.Suspense>
+              }
+            />
+            <Route path="settings" element={<AdminSettingsClean />} />
+            <Route
+              path="system/health"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminSystemHealth />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="kyc"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <KYCReviewConsoleV2 />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="kyc-review"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <KYCReviewConsoleV2 />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="kyc/legacy"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <KYCReviewNew />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="kyc/settings"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminKYCSettings />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="kyc/verified"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminVerifiedUsers />
+                </React.Suspense>
+              }
+            />
+
+            {/* Phase 5: Role & Badge Management */}
+            <Route
+              path="roles"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminRoleManagement />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="badges"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminBadgeSystem />
+                </React.Suspense>
+              }
+            />
+
+            {/* Phase 6: BSK Management */}
+            <Route
+              path="bsk"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminBSKManagement />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-wallet-adjustment"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminBSKWalletAdjustment />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-ledger"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <BSKLedgerViewer />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-ledger-complete"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminBSKLedgerComplete />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-reconciliation"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <BSKReconciliation />
+                </React.Suspense>
+              }
+            />
+            {/* Legacy /admin/bsk-onchain-migration removed 2026-04-17 — superseded by /admin/migration-control. Both route + edge function deleted to eliminate duplicate money-movement path. */}
+            <Route path="bsk-onchain-migration" element={<Navigate to="/admin/migration-control" replace />} />
+            <Route
+              path="migration-control"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminMigrationControl")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-migration-audit"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/BSKMigrationAudit")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-migration-settings"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/BSKMigrationSettings")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-global-unlock"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminBSKGlobalUnlock")))}
+                </React.Suspense>
+              }
+            />
+            {/* BSK Reports */}
+            <Route
+              path="bsk-forensic-audit"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminBSKForensicAudit")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-migration-reports"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/BSKMigrationReports")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="bsk-loan-reports"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/BSKLoanReports")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="vip-milestones"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <VIPMilestoneMonitor />
+                </React.Suspense>
+              }
+            />
+
+            {/* Financial Management Routes - Phase 2-4 */}
+            <Route path="transactions" element={<TransactionControlCenter />} />
+            <Route path="users/financial" element={<UserFinancialManagement />} />
+            <Route path="reports" element={<FinancialReports />} />
+            <Route path="analytics" element={<FinancialAnalytics />} />
+
+            <Route
+              path="database-reset"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminDatabaseReset />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="database-cleanup"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminDatabaseCleanup />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="user-cleanup"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminUserCleanup />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="orphaned-users-cleanup"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <OrphanedUsersCleanup />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="test-user-generator"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminTestUserGenerator />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="mobile-linking"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  <AdminMobileLinking />
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="generate-hot-wallet"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/GenerateHotWallet")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="staking-wallet"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/StakingHotWalletAdmin")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="migration-hot-wallet"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/MigrationHotWalletAdmin")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="fees"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminFeeDashboard")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="fees-simple"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminFeeDashboard")))}
+                </React.Suspense>
+              }
+            />
+            <Route
+              path="fee-collections"
+              element={
+                <React.Suspense fallback={<LoadingFallback />}>
+                  {React.createElement(React.lazy(() => import("./pages/admin/AdminFeeCollections")))}
+                </React.Suspense>
+              }
+            />
+          </Route>
+
+          {/* Legacy Admin Console removed */}
+          <Route
+            path="/admin-legacy/*"
+            element={<RemovedPage admin home="/admin" removed="Legacy admin routes have been removed." />}
+          />
+
+          {/* Utility Routes */}
+          <Route path="/reset-password" element={<ResetPasswordScreen />} />
+
+          {/* Legacy user path redirects for deep links */}
+          <Route path="/wallet-home" element={<Navigate to="/app/wallet" replace />} />
+          <Route path="/wallet" element={<Navigate to="/app/wallet" replace />} />
+          <Route path="/deposit" element={<Navigate to="/app/wallet/deposit" replace />} />
+          <Route path="/withdraw" element={<Navigate to="/app/wallet/withdraw" replace />} />
+          <Route path="/send" element={<Navigate to="/app/wallet/send" replace />} />
+          <Route path="/transfer" element={<Navigate to="/app/wallet/transfer" replace />} />
+          <Route path="/history" element={<Navigate to="/app/wallet/history" replace />} />
+          <Route path="/markets" element={<Navigate to="/app/markets" replace />} />
+          <Route path="/trading" element={<Navigate to="/app/trade" replace />} />
+          <Route path="/swap" element={<Navigate to="/app/swap" replace />} />
+          <Route path="/programs" element={<Navigate to="/app/programs" replace />} />
+          <Route path="/staking" element={<Navigate to="/app/staking" replace />} />
+          <Route path="/referrals" element={<Navigate to="/app/programs/referrals" replace />} />
+          <Route path="/subscriptions" element={<Navigate to="/app/programs/subscriptions" replace />} />
+          <Route path="/insurance" element={<Navigate to="/app/programs" replace />} />
+          <Route path="/lucky-draw" element={<Navigate to="/app/programs" replace />} />
+
+          {/* Public Program Hub Routes */}
+          <Route
+            path="/programs-hub"
+            element={
+              <React.Suspense fallback={<LoadingFallback />}>
+                <ProgramsHub />
+              </React.Suspense>
+            }
+          />
+          <Route
+            path="/programs-hub/:key"
+            element={
+              <React.Suspense fallback={<LoadingFallback />}>
+                <ProgramDetail />
+              </React.Suspense>
+            }
+          />
+          <Route
+            path="/programs-hub/:key/participate"
+            element={
+              <React.Suspense fallback={<LoadingFallback />}>
+                <ProgramParticipate />
+              </React.Suspense>
+            }
+          />
+
+          {/* Redirect legacy /programs/* to /app/programs/* */}
+          <Route path="/programs/*" element={<PrefixRedirect prefix="/app" />} />
+          {/* 404 */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </RouterWrapper>
+    </>
   );
 }
 
