@@ -522,7 +522,7 @@ function AppContent() {
             }
           >
             <Route index element={<Navigate to="/app/home" replace />} />
-            <Route path="home" element={<WalletPage />} />
+            <Route path="home" element={<HomePageRebuilt />} />
             <Route
               path="home/history"
               element={
