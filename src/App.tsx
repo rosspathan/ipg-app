@@ -821,7 +821,6 @@ function AppContent() {
             <Route path="insurance" element={<Navigate to="/app/programs" replace />} />
             <Route path="insurance/*" element={<Navigate to="/app/programs" replace />} />
 
-            <Route path="design-review" element={<DesignReview />} />
             {/* Unknown Astra sub-route */}
             <Route path="*" element={<NotFound />} />
           </Route>
