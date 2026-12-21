@@ -460,11 +460,6 @@ export function HomePageRebuilt() {
           {/* ── IMAGE CAROUSEL ── */}
           <ImageCarousel />
 
-          {/* ── USDI LOAN CARD ── */}
-          <div className="px-4">
-            <USDILoanCard />
-          </div>
-
           {/* ── MARKETS PREVIEW ── */}
           <div className="px-4 space-y-3">
             {/* Section header with Live badge */}
