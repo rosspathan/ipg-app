@@ -1,7 +1,7 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, ArrowUpCircle, Grid3x3, Repeat, Gift } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import React from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, ArrowUpCircle, Grid3x3, Repeat, Gift } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface RadialSpeedDialProps {
   isOpen: boolean;
@@ -12,45 +12,32 @@ interface RadialSpeedDialProps {
 
 const speedDialItems = [
   {
-    id: 'deposit',
-    label: 'Deposit',
+    id: "deposit",
+    label: "Deposit",
     icon: ArrowUpCircle,
-    path: '/app/wallet?tab=deposit',
+    path: "/app/wallet?tab=deposit",
     angle: 45, // top-right
-    color: 'hsl(142, 76%, 36%)', // green
+    color: "hsl(142, 76%, 36%)", // green
   },
   {
-    id: 'programs',
-    label: 'Programs',
+    id: "programs",
+    label: "Programs",
     icon: Grid3x3,
-    path: '/app/programs',
+    path: "/app/programs",
     angle: 135, // top-left
-    color: 'hsl(262, 83%, 58%)', // purple
+    color: "hsl(262, 83%, 58%)", // purple
   },
   {
-    id: 'convert',
-    label: 'Convert',
+    id: "convert",
+    label: "Convert",
     icon: Repeat,
-    path: '/app/swap',
+    path: "/app/swap",
     angle: 225, // bottom-left
-    color: 'hsl(199, 89%, 48%)', // cyan
-  },
-  {
-    id: 'scratch',
-    label: 'Scratch & Win',
-    icon: Gift,
-    path: '/app/scratch-cards',
-    angle: 315, // bottom-right
-    color: 'hsl(45, 90%, 52%)', // gold
+    color: "hsl(199, 89%, 48%)", // cyan
   },
 ];
 
-export const RadialSpeedDial: React.FC<RadialSpeedDialProps> = ({
-  isOpen,
-  onClose,
-  onItemClick,
-  className,
-}) => {
+export const RadialSpeedDial: React.FC<RadialSpeedDialProps> = ({ isOpen, onClose, onItemClick, className }) => {
   const radius = 100; // Distance from center
 
   const getPosition = (angle: number) => {
@@ -104,7 +91,7 @@ export const RadialSpeedDial: React.FC<RadialSpeedDialProps> = ({
                     opacity: 0,
                   }}
                   transition={{
-                    type: 'spring',
+                    type: "spring",
                     stiffness: 300,
                     damping: 20,
                     delay: index * 0.05,
@@ -118,19 +105,16 @@ export const RadialSpeedDial: React.FC<RadialSpeedDialProps> = ({
                   data-testid={`speed-dial-${item.id}`}
                 >
                   {/* Icon button with glow */}
-                  <motion.div
-                    className="relative"
-                    whileHover={{ scale: 1.1 }}
-                  >
+                  <motion.div className="relative" whileHover={{ scale: 1.1 }}>
                     {/* Glow effect */}
                     <div
                       className="absolute inset-0 rounded-full blur-xl opacity-60 group-hover:opacity-80 transition-opacity"
                       style={{
                         background: item.color,
-                        transform: 'scale(1.2)',
+                        transform: "scale(1.2)",
                       }}
                     />
-                    
+
                     {/* Button */}
                     <div
                       className="relative w-14 h-14 rounded-full flex items-center justify-center border-2 border-white/20 backdrop-blur-xl shadow-2xl"
@@ -160,7 +144,7 @@ export const RadialSpeedDial: React.FC<RadialSpeedDialProps> = ({
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
               exit={{ scale: 0, rotate: 180 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              transition={{ type: "spring", stiffness: 300, damping: 20 }}
               onClick={onClose}
               className="absolute -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-card/95 backdrop-blur-xl border-2 border-border/40 flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-transform"
               whileTap={{ scale: 0.9 }}
