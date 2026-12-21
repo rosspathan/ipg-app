@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -17068,16 +17068,27 @@ export type Database = {
         }
         Returns: string
       }
-      execute_withdrawal_request: {
-        Args: {
-          p_amount: number
-          p_asset_id: string
-          p_fee: number
-          p_to_address: string
-          p_user_id: string
-        }
-        Returns: Json
-      }
+      execute_withdrawal_request:
+        | {
+            Args: {
+              p_amount: number
+              p_asset_id: string
+              p_fee: number
+              p_to_address: string
+              p_user_id: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_amount: number
+              p_asset_id: string
+              p_fee?: number
+              p_to_address: string
+              p_user_id: string
+            }
+            Returns: Json
+          }
       expire_stale_orders: { Args: { p_ttl_hours?: number }; Returns: number }
       find_users_missing_referral_tree: {
         Args: Record<PropertyKey, never>
