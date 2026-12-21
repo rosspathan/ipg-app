@@ -220,7 +220,7 @@ export const useBSKLedgers = () => {
 
   const getCurrentBSKRate = async (): Promise<number> => {
     const { data, error } = await supabase
-      .from('bsk_rates')
+      .rpc('get_latest_bsk_rate')
       .select('rate_inr_per_bsk')
       .order('created_at', { ascending: false })
       .limit(1)

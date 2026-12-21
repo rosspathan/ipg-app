@@ -85,7 +85,7 @@ export function useCryptoStakingAccount() {
     queryKey: ['staking-config'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('crypto_staking_config')
+        .rpc('get_crypto_staking_config')
         .select('*')
         .single();
       

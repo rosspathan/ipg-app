@@ -149,8 +149,7 @@ export const AdWebView: React.FC<AdWebViewProps> = ({
       if (user?.user) {
         // Get BSK asset ID
         const { data: bskAsset } = await supabase
-          .from('bonus_assets')
-          .select('id')
+          .rpc('get_bonus_assets')
           .eq('symbol', 'BSK')
           .single();
 

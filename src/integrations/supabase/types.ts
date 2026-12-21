@@ -17139,6 +17139,23 @@ export type Database = {
         }
         Returns: Json
       }
+      get_ad_mining_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          allow_multiple_subscriptions: boolean
+          auto_credit_no_inventory: boolean
+          carry_forward_days: number
+          created_at: string
+          daily_reset_timezone: string
+          free_daily_enabled: boolean
+          free_daily_reward_bsk: number
+          id: string
+          max_free_per_day: number
+          max_subscription_payout_per_day_per_tier: number
+          missed_day_policy: Database["public"]["Enums"]["missed_day_policy"]
+          updated_at: string
+        }[]
+      }
       get_admin_monitor_health: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -17184,6 +17201,31 @@ export type Database = {
         Returns: string
       }
       get_badge_tier_value: { Args: { badge_name: string }; Returns: number }
+      get_bonus_assets: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          contract_address: string
+          created_at: string
+          decimals: number
+          description: string
+          id: string
+          name: string
+          network: string
+          status: string
+          symbol: string
+          updated_at: string
+        }[]
+      }
+      get_bonus_prices: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          asset_id: string
+          base_symbol: string
+          id: string
+          price: number
+          recorded_at: string
+        }[]
+      }
       get_bsk_balance_integrity_report: {
         Args: { p_user_id?: string }
         Returns: {
@@ -17204,9 +17246,41 @@ export type Database = {
           withdrawable_diff: number
         }[]
       }
+      get_bsk_loan_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          completion_bonus_destination: string
+          completion_bonus_enabled: boolean
+          completion_bonus_percent: number
+          default_interest_rate_weekly: number
+          default_tenor_weeks: number
+          interest_type: string
+          kyc_required: boolean
+          max_amount_bsk: number
+          min_amount_bsk: number
+          origination_fee_percent: number
+          schedule_denomination: string
+          system_enabled: boolean
+        }[]
+      }
       get_commission_rate_for_level: {
         Args: { p_level: number; p_level_percentages: Json }
         Returns: number
+      }
+      get_crypto_staking_config: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          admin_hot_wallet_address: string
+          created_at: string
+          id: string
+          is_active: boolean
+          min_stake_amount: number
+          staking_fee_percent: number
+          staking_token_contract: string
+          staking_token_symbol: string
+          unstaking_fee_percent: number
+          updated_at: string
+        }[]
       }
       get_current_bsk_rate: {
         Args: Record<PropertyKey, never>
@@ -17254,6 +17328,13 @@ export type Database = {
       }
       get_ipg_floor_price: { Args: Record<PropertyKey, never>; Returns: number }
       get_kyc_display_status: { Args: { _user_id: string }; Returns: string }
+      get_latest_bsk_rate: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          rate_inr_per_bsk: number
+        }[]
+      }
       get_masked_profile_data: {
         Args: {
           p_email?: string
@@ -17276,6 +17357,28 @@ export type Database = {
           phone: string
           status: string
           username: string
+        }[]
+      }
+      get_mobile_linking_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          allow_sponsor_change_before_lock: boolean
+          android_package_name_debug: string
+          android_package_name_release: string
+          capture_stage: string
+          code_length: number
+          created_at: string
+          custom_scheme: string
+          host: string
+          id: string
+          lock_policy: string
+          play_store_fallback_url: string
+          ref_base_path: string
+          self_referral_block: boolean
+          sha256_fingerprints_debug: string[]
+          sha256_fingerprints_release: string[]
+          updated_at: string
+          whatsapp_template: string
         }[]
       }
       get_my_bsk_balance: {
@@ -17332,6 +17435,45 @@ export type Database = {
           quantity: number
           side: string
           traded_at: string
+        }[]
+      }
+      get_scratch_card_config: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          is_enabled: boolean
+          launch_phase: number
+          max_reward_bsk: number
+          min_reward_bsk: number
+          require_kyc: boolean
+        }[]
+      }
+      get_team_referral_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          apply_requirement_to_vip_milestones: boolean
+          bsk_inr_rate: number
+          commission_scope: string
+          cooloff_hours: number
+          cooloff_hours_for_clawback: number
+          created_at: string
+          daily_cap_per_earner: number
+          direct_commission_percent: number
+          direct_referral_percent: number
+          eligibility_policy: string
+          enabled: boolean
+          id: string
+          level_percentages: Json
+          max_daily_direct_commission_bsk: number
+          max_levels: number
+          min_referrer_badge_required: string
+          payout_destination: string
+          per_downline_event_cap: number
+          region_enabled: Json
+          retro_window_hours: number
+          spillover_to_next_eligible_upline: boolean
+          trigger_event: string
+          updated_at: string
+          weekly_cap_per_earner: number
         }[]
       }
       get_total_bsk_circulation: {

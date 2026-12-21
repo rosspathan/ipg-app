@@ -35,7 +35,7 @@ export function DeepLinkResolver() {
 
         // Fetch linking settings
         const { data: settings } = await supabase
-          .from('mobile_linking_settings')
+          .rpc('get_mobile_linking_settings')
           .select('*')
           .order('created_at', { ascending: false })
           .limit(1)

@@ -135,7 +135,7 @@ export const useTeamReferrals = () => {
   const fetchSettings = async () => {
     try {
       const { data, error } = await supabase
-        .from('team_referral_settings')
+        .rpc('get_team_referral_settings')
         .select('*')
         .order('created_at', { ascending: false })
         .limit(1)

@@ -81,7 +81,7 @@ const BSKLoansScreen = () => {
 
       // Load loan settings
       const { data: settings, error: settingsError } = await supabase
-        .from('bsk_loan_settings')
+        .rpc('get_bsk_loan_settings')
         .select('*')
         .single();
 
@@ -95,7 +95,7 @@ const BSKLoansScreen = () => {
 
       // Load BSK rate
       const { data: rate } = await supabase
-        .from('bsk_rates')
+        .rpc('get_latest_bsk_rate')
         .select('rate_inr_per_bsk')
         .order('created_at', { ascending: false })
         .limit(1)

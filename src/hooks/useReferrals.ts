@@ -46,7 +46,7 @@ export const useReferrals = () => {
 
       // Fetch settings (available publicly)
       const { data: settingsData } = await supabase
-        .from('mobile_linking_settings')
+        .rpc('get_mobile_linking_settings')
         .select('*')
         .order('created_at', { ascending: false })
         .limit(1)

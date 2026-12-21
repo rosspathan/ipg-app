@@ -21,7 +21,7 @@ export interface BonusPrice {
   price: number;
   base_symbol: string;
   recorded_at: string;
-  recorded_by: string | null;
+  recorded_by?: string | null;
 }
 
 export interface ReferralSettings {
@@ -86,7 +86,7 @@ export const useReferralProgram = () => {
     try {
       console.log('🔄 Fetching bonus assets...');
       const { data, error } = await supabase
-        .from('bonus_assets')
+        .rpc('get_bonus_assets')
         .select('*')
         .order('symbol');
       
@@ -108,7 +108,7 @@ export const useReferralProgram = () => {
     try {
       console.log('🔄 Fetching bonus prices...');
       const { data, error } = await supabase
-        .from('bonus_prices')
+        .rpc('get_bonus_prices')
         .select('*')
         .order('recorded_at', { ascending: false });
       

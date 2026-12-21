@@ -140,7 +140,7 @@ export const useAdMining = () => {
 
   const loadSettings = async () => {
     const { data, error } = await supabase
-      .from('ad_mining_settings')
+      .rpc('get_ad_mining_settings')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(1)
@@ -380,7 +380,7 @@ export const useAdMining = () => {
   const loadBSKRate = async () => {
     try {
       const { data, error } = await supabase
-        .from('bsk_rates')
+        .rpc('get_latest_bsk_rate')
         .select('rate_inr_per_bsk')
         .order('created_at', { ascending: false })
         .limit(1)

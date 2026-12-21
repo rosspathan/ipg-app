@@ -40,12 +40,10 @@ export const ConversionModal: React.FC<ConversionModalProps> = ({
     try {
       // Get BSK price from bonus_prices table
       const { data: priceData } = await supabase
-        .from('bonus_prices')
-        .select('price')
+        .rpc('get_bonus_prices')
         .eq('asset_id', (
           await supabase
-            .from('bonus_assets')
-            .select('id')
+            .rpc('get_bonus_assets')
             .eq('symbol', 'BSK')
             .single()
         ).data?.id)
@@ -115,8 +113,7 @@ export const ConversionModal: React.FC<ConversionModalProps> = ({
 
       // Get asset IDs
       const { data: bskAsset } = await supabase
-        .from('bonus_assets')
-        .select('id')
+        .rpc('get_bonus_assets')
         .eq('symbol', 'BSK')
         .single();
 

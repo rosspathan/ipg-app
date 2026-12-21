@@ -33,7 +33,7 @@ export default function TeamReferralsPageNew() {
         .maybeSingle()
 
       const { data: settings } = await supabase
-        .from('team_referral_settings')
+        .rpc('get_team_referral_settings')
         .select('*')
         .limit(1)
         .maybeSingle()

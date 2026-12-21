@@ -86,10 +86,8 @@ export function useScratchCards() {
           .select("id,status,tx_hash,total_amount_bsk")
           .eq("user_id", user.id),
         supabase
-          .from("scratch_card_config")
+          .rpc("get_scratch_card_config")
           .select("is_enabled,launch_phase,min_reward_bsk,max_reward_bsk,require_kyc")
-          .order("created_at", { ascending: true })
-          .limit(1)
           .maybeSingle(),
       ]);
 
