@@ -650,67 +650,6 @@ export function WalletPage() {
         )}
       </div>
 
-      {/* ── 6. USDI LOAN CARD ── */}
-      <div className="px-4 animate-fade-in" style={{ animationDelay: "240ms" }}>
-        <button
-          onClick={() => navigate("/app/wallet/loan")}
-          className="w-full text-left group relative overflow-hidden glass-card p-5 space-y-4 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] border border-accent/20"
-          style={{ borderRadius: "22px" }}
-        >
-          {/* Top accent gradient overlay */}
-          <div
-            className="absolute top-0 left-0 right-0 h-24 pointer-events-none"
-            style={{ background: "linear-gradient(180deg, hsl(var(--accent) / 0.06), transparent)" }}
-          />
-          {/* Top rim */}
-          <div
-            className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-            style={{ background: "linear-gradient(90deg, transparent, hsl(var(--accent) / 0.4), transparent)" }}
-          />
-
-          <div className="relative z-10 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {/* Animated pulse ring around lock icon */}
-              <div className="relative h-10 w-10 flex items-center justify-center">
-                <div
-                  className="absolute inset-0 rounded-2xl bg-accent/10 animate-pulse"
-                  style={{ animationDuration: "3s" }}
-                />
-                <div className="h-10 w-10 rounded-2xl flex items-center justify-center bg-accent/15 border border-accent/25 relative">
-                  <Lock className="h-4.5 w-4.5 text-accent" style={{ width: "18px", height: "18px" }} />
-                </div>
-              </div>
-              <div>
-                <p className="text-[14px] font-bold text-foreground">USDI Loan</p>
-                <p className="text-[11px] text-muted-foreground">Collateral-backed</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/10 border border-accent/20">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-              <span className="text-[10px] font-bold text-accent">Active</span>
-            </div>
-          </div>
-
-          <div className="relative z-10 flex gap-2 flex-wrap">
-            {["200% Collateral", "2% Fee", "Unlock Anytime"].map((tag) => (
-              <span
-                key={tag}
-                className="text-[10px] font-semibold px-2.5 py-1 rounded-xl bg-muted/40 border border-border/30 text-muted-foreground"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between pt-1 border-t border-border/20">
-            <span className="text-[11px] text-muted-foreground">Lock BSK → Get USDI</span>
-            <span className="text-[12px] font-bold flex items-center gap-1.5 text-accent group-hover:gap-2.5 transition-all duration-200">
-              Apply Now <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </div>
-        </button>
-      </div>
-
       {/* ── MARKETS PREVIEW ── */}
       <div className="animate-fade-in" style={{ animationDelay: "320ms" }}>
         <MarketsPreview navigate={navigate} />
