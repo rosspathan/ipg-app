@@ -1,15 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import {
-  ChevronLeft,
-  Gift,
-  Loader2,
-  ChevronDown,
-  ChevronRight,
-  Sparkles,
-  ArrowRight,
-} from "lucide-react";
+import { ChevronLeft, Gift, Loader2, ChevronDown, ChevronRight, Sparkles, ArrowRight } from "lucide-react";
 import { ProgramTileUltra, type TileBadgeType } from "@/components/programs-pro/ProgramTileUltra";
 import { useActivePrograms, getLucideIcon } from "@/hooks/useActivePrograms";
 import { useFilteredPrograms } from "@/hooks/useFilteredPrograms";
@@ -28,25 +20,14 @@ function ArchiveSection({ children }: { children: React.ReactNode }) {
         className={cn(
           "flex items-center gap-2 w-full px-3 py-2.5 rounded-xl",
           "text-sm font-semibold text-muted-foreground",
-          "hover:bg-muted/40 transition-colors duration-200"
+          "hover:bg-muted/40 transition-colors duration-200",
         )}
       >
-        <ChevronDown
-          className={cn(
-            "w-4 h-4 transition-transform duration-300",
-            open && "rotate-180"
-          )}
-        />
+        <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", open && "rotate-180")} />
         Archived Programs
-        <span className="ml-auto text-xs font-normal opacity-60">
-          {open ? "Hide" : "Show"}
-        </span>
+        <span className="ml-auto text-xs font-normal opacity-60">{open ? "Hide" : "Show"}</span>
       </button>
-      {open && (
-        <div className="mt-2 animate-in fade-in slide-in-from-top-2 duration-300">
-          {children}
-        </div>
-      )}
+      {open && <div className="mt-2 animate-in fade-in slide-in-from-top-2 duration-300">{children}</div>}
     </div>
   );
 }
@@ -70,16 +51,7 @@ const badgePill: Record<TileBadgeType, string> = {
   LIVE: "bg-primary/20 text-primary border-primary/30",
 };
 
-function ProgramGridTile({
-  icon,
-  title,
-  subtitle,
-  badge,
-  isLocked,
-  lockReason,
-  href,
-  onLockedClick,
-}: GridTileProps) {
+function ProgramGridTile({ icon, title, subtitle, badge, isLocked, lockReason, href, onLockedClick }: GridTileProps) {
   const [isPressed, setIsPressed] = useState(false);
 
   const inner = (
@@ -94,7 +66,7 @@ function ProgramGridTile({
         "dark:bg-card/60 dark:border-white/8 dark:shadow-none",
         "dark:hover:border-primary/30 dark:hover:shadow-[0_4px_24px_rgba(124,77,255,0.15)]",
         isPressed && "scale-[0.98]",
-        isLocked && "opacity-60"
+        isLocked && "opacity-60",
       )}
       onPointerDown={() => setIsPressed(true)}
       onPointerUp={() => setIsPressed(false)}
@@ -110,7 +82,7 @@ function ProgramGridTile({
           // Dark mode: neon glow tint
           "dark:bg-primary/15 dark:text-primary",
           "dark:group-hover:bg-primary/25 dark:group-hover:shadow-[0_0_16px_rgba(124,77,255,0.4)]",
-          "transition-all duration-200"
+          "transition-all duration-200",
         )}
       >
         {icon}
@@ -118,12 +90,8 @@ function ProgramGridTile({
 
       {/* Text */}
       <div className="flex-1 min-w-0">
-        <h3 className="text-sm font-bold text-foreground leading-tight truncate">
-          {title}
-        </h3>
-        <p className="text-[11px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">
-          {subtitle}
-        </p>
+        <h3 className="text-sm font-bold text-foreground leading-tight truncate">{title}</h3>
+        <p className="text-[11px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">{subtitle}</p>
       </div>
 
       {/* Badge + chevron */}
@@ -132,7 +100,7 @@ function ProgramGridTile({
           <span
             className={cn(
               "px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border",
-              badgePill[badge]
+              badgePill[badge],
             )}
           >
             {badge}
@@ -144,9 +112,7 @@ function ProgramGridTile({
       {/* Lock overlay */}
       {isLocked && (
         <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] rounded-2xl flex items-center justify-center">
-          <p className="text-xs text-muted-foreground font-medium px-3 text-center">
-            {lockReason}
-          </p>
+          <p className="text-xs text-muted-foreground font-medium px-3 text-center">{lockReason}</p>
         </div>
       )}
     </div>
@@ -213,24 +179,21 @@ const ProgramsScreen = () => {
       <div
         className="absolute inset-0 pointer-events-none dark:hidden"
         style={{
-          background:
-            "linear-gradient(160deg, hsl(220 40% 97%) 0%, hsl(230 50% 94%) 50%, hsl(240 35% 96%) 100%)",
+          background: "linear-gradient(160deg, hsl(220 40% 97%) 0%, hsl(230 50% 94%) 50%, hsl(240 35% 96%) 100%)",
         }}
       />
       {/* Light mode top-left radial glow */}
       <div
         className="absolute -top-20 -left-20 w-80 h-80 rounded-full pointer-events-none dark:hidden"
         style={{
-          background:
-            "radial-gradient(circle, hsl(220 80% 85% / 0.35) 0%, transparent 70%)",
+          background: "radial-gradient(circle, hsl(220 80% 85% / 0.35) 0%, transparent 70%)",
         }}
       />
       {/* Light mode bottom-right accent */}
       <div
         className="absolute bottom-0 right-0 w-60 h-60 rounded-full pointer-events-none dark:hidden"
         style={{
-          background:
-            "radial-gradient(circle, hsl(240 70% 88% / 0.25) 0%, transparent 70%)",
+          background: "radial-gradient(circle, hsl(240 70% 88% / 0.25) 0%, transparent 70%)",
         }}
       />
 
@@ -238,22 +201,19 @@ const ProgramsScreen = () => {
       <div
         className="absolute inset-0 pointer-events-none hidden dark:block"
         style={{
-          background:
-            "linear-gradient(160deg, hsl(225 35% 8%) 0%, hsl(230 40% 5%) 60%, hsl(220 35% 7%) 100%)",
+          background: "linear-gradient(160deg, hsl(225 35% 8%) 0%, hsl(230 40% 5%) 60%, hsl(220 35% 7%) 100%)",
         }}
       />
       <div
         className="absolute -top-32 -left-32 w-96 h-96 rounded-full pointer-events-none hidden dark:block"
         style={{
-          background:
-            "radial-gradient(circle, hsl(180 80% 40% / 0.1) 0%, transparent 70%)",
+          background: "radial-gradient(circle, hsl(180 80% 40% / 0.1) 0%, transparent 70%)",
         }}
       />
       <div
         className="absolute top-1/2 right-0 w-64 h-64 rounded-full pointer-events-none hidden dark:block"
         style={{
-          background:
-            "radial-gradient(circle, hsl(260 80% 60% / 0.07) 0%, transparent 70%)",
+          background: "radial-gradient(circle, hsl(260 80% 60% / 0.07) 0%, transparent 70%)",
         }}
       />
 
@@ -261,7 +221,7 @@ const ProgramsScreen = () => {
       <div
         className={cn(
           "sticky top-0 z-20 backdrop-blur-xl border-b",
-          "bg-white/70 border-border/20 dark:bg-background/60 dark:border-white/6"
+          "bg-white/70 border-border/20 dark:bg-background/60 dark:border-white/6",
         )}
       >
         <div className="flex items-center px-4 py-4">
@@ -272,21 +232,16 @@ const ProgramsScreen = () => {
           </Button>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Programs
-              </h1>
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">Programs</h1>
               {/* Gradient underline accent */}
               <Sparkles className="w-4 h-4 text-primary opacity-70" />
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Explore all programs
-            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">Explore all programs</p>
             {/* Thin gradient underline under title */}
             <div
               className="mt-1.5 h-[2px] w-16 rounded-full"
               style={{
-                background:
-                  "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)))",
+                background: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)))",
               }}
             />
           </div>
@@ -304,15 +259,14 @@ const ProgramsScreen = () => {
             // Dark mode: richer gradient
             "dark:bg-gradient-to-r dark:from-primary/20 dark:via-accent/15 dark:to-primary/10",
             "dark:border-primary/30 dark:shadow-[0_4px_32px_rgba(0,229,255,0.1)]",
-            "dark:backdrop-blur-sm"
+            "dark:backdrop-blur-sm",
           )}
         >
           {/* Decorative background blob – dark only */}
           <div
             className="absolute right-0 top-0 w-24 h-24 rounded-full pointer-events-none hidden dark:block"
             style={{
-              background:
-                "radial-gradient(circle, hsl(180 80% 40% / 0.2) 0%, transparent 70%)",
+              background: "radial-gradient(circle, hsl(180 80% 40% / 0.2) 0%, transparent 70%)",
             }}
           />
           <div className="relative flex items-center justify-between gap-3">
@@ -320,18 +274,14 @@ const ProgramsScreen = () => {
               <div
                 className={cn(
                   "shrink-0 w-9 h-9 rounded-xl flex items-center justify-center",
-                  "bg-primary/10 dark:bg-primary/20"
+                  "bg-primary/10 dark:bg-primary/20",
                 )}
               >
                 <Gift className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <p className="text-sm font-bold text-foreground">
-                  BSK Purchase Bonus
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Get 50% extra on every purchase!
-                </p>
+                <p className="text-sm font-bold text-foreground">BSK Purchase Bonus</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Get 50% extra on every purchase!</p>
               </div>
             </div>
             <Link
@@ -340,7 +290,7 @@ const ProgramsScreen = () => {
                 "shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold",
                 "bg-primary text-primary-foreground",
                 "hover:opacity-90 active:scale-[0.97] transition-all duration-150",
-                "dark:shadow-[0_0_12px_rgba(124,77,255,0.4)]"
+                "dark:shadow-[0_0_12px_rgba(124,77,255,0.4)]",
               )}
             >
               Explore
@@ -349,47 +299,10 @@ const ProgramsScreen = () => {
           </div>
         </div>
 
-        {/* ── SCRATCH & WIN BANNER (referral reward discovery) ───────────── */}
-        <Link
-          to="/app/scratch-cards"
-          className="relative block overflow-hidden rounded-2xl p-[1.5px] active:scale-[0.99] transition-transform"
-          style={{
-            background:
-              "linear-gradient(140deg, hsl(45 90% 60% / 0.55), hsl(186 100% 50% / 0.25), hsl(45 90% 60% / 0.15))",
-          }}
-        >
-          <div
-            className="relative flex items-center gap-3 overflow-hidden rounded-[15px] p-4"
-            style={{ background: "radial-gradient(120% 120% at 0% 0%, hsl(223 32% 13%), hsl(222 39% 8%) 70%)" }}
-          >
-            <div
-              className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-40 blur-2xl"
-              style={{ background: "radial-gradient(circle, hsl(45 95% 60% / 0.6), transparent 70%)" }}
-            />
-            <div
-              className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-              style={{
-                background: "linear-gradient(135deg, hsl(45 90% 55% / 0.25), hsl(186 100% 50% / 0.12))",
-                border: "1px solid hsl(45 90% 55% / 0.35)",
-              }}
-            >
-              <Sparkles className="h-5 w-5 text-amber-300" />
-            </div>
-            <div className="relative z-10 flex-1 min-w-0">
-              <p className="text-sm font-bold text-foreground">Scratch &amp; Win</p>
-              <p className="text-xs text-muted-foreground">
-                Refer a user and both of you get Scratch Cards.
-              </p>
-            </div>
-            <ArrowRight className="relative z-10 h-4 w-4 shrink-0 text-amber-300" />
-          </div>
-        </Link>
-
         {isUsingDefaults && (
           <div className="p-3 rounded-xl bg-muted/50 border border-border/50">
             <p className="text-xs text-muted-foreground text-center">
-              Using default programs. Configure in admin panel for custom
-              programs.
+              Using default programs. Configure in admin panel for custom programs.
             </p>
           </div>
         )}
@@ -452,19 +365,15 @@ const ProgramsScreen = () => {
                     className={cn(
                       "flex items-center gap-3 p-3.5 rounded-xl",
                       "border border-border/30 opacity-60",
-                      "bg-muted/30 dark:bg-card/20"
+                      "bg-muted/30 dark:bg-card/20",
                     )}
                   >
                     <div className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center bg-muted/50 text-muted-foreground">
                       <IconComponent className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-muted-foreground truncate">
-                        {program.name}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground/70 mt-0.5">
-                        Archived
-                      </p>
+                      <p className="text-xs font-semibold text-muted-foreground truncate">{program.name}</p>
+                      <p className="text-[10px] text-muted-foreground/70 mt-0.5">Archived</p>
                     </div>
                   </div>
                 );
