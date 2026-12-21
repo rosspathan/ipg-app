@@ -571,16 +571,7 @@ function AppContent() {
               }
             />
             <Route path="wallet/history/bsk" element={<HistoryScreen />} />
-            <Route
-              path="wallet/loan"
-              element={
-                <React.Suspense fallback={<LoadingFallback />}>
-                  {React.createElement(
-                    React.lazy(() => import("./pages/wallet/USDILoanPage").then((m) => ({ default: m.USDILoanPage }))),
-                  )}
-                </React.Suspense>
-              }
-            />
+            
             <Route
               path="history/crypto"
               element={
