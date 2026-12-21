@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowUpCircle, Grid3x3, Repeat, Gift } from "lucide-react";
+import { X, ArrowUpCircle, Grid3x3, Repeat } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface RadialSpeedDialProps {
