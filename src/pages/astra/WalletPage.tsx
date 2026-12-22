@@ -149,6 +149,7 @@ export function WalletPage() {
   const [hideBalance, setHideBalance] = useState(() => localStorage.getItem("ipg_hide_balance") === "true");
   const [showQrDialog, setShowQrDialog] = useState(false);
   const [integrityDismissed, setIntegrityDismissed] = useState(false);
+  const [walletLoading, setWalletLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [assetsExpanded, setAssetsExpanded] = useState(true);
 
