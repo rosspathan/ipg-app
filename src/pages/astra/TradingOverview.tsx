@@ -1,12 +1,12 @@
 /**
- * Professional Trading Page — Dark Theme
- * Features: Candlestick Chart, Order Book, Trade Form, Market List
- * Inspired by Binance / TradingView
+ * Professional Trading Page — Light Theme
+ * Features: Real Balances, Trade Confirmation, Candlestick Chart, Order Book
+ * Matches site's premium glass-morphism design
  */
 import * as React from "react";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { createChart, IChartApi, ISeriesApi, CandlestickData, Time } from "lightweight-charts";
+import { createChart, IChartApi, CandlestickData, Time } from "lightweight-charts";
 import {
   Search,
   Star,
@@ -14,33 +14,38 @@ import {
   TrendingDown,
   ArrowUpRight,
   ArrowDownRight,
-  Zap,
-  Shield,
-  Percent,
   Wallet,
+  AlertCircle,
+  CheckCircle2,
+  X,
+  Info,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTradingPairs } from "@/hooks/useTradingPairs";
+import { useTradingBalances } from "@/hooks/useTradingBalances";
 import { toast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
-// ── Color Palette (Binance-inspired)
+// ── Color Palette (Matches site's light theme)
 const COLORS = {
-  bg: "#0b0e11",
-  bgCard: "#1e2329",
-  bgHover: "#2a2e35",
-  bgInput: "#2a2e35",
-  border: "#2a2e35",
-  text: "#eaecef",
-  textMuted: "#848e9c",
-  green: "#0ecb81",
-  greenBg: "rgba(14, 203, 129, 0.1)",
-  red: "#f6465d",
-  redBg: "rgba(246, 70, 93, 0.1)",
-  blue: "#f0b90b", // Binance yellow-gold accent
-  blueAlt: "#1e80ff",
+  bg: "#f8f9fc",
+  card: "rgba(255, 255, 255, 0.8)",
+  cardBorder: "rgba(139, 92, 246, 0.1)",
+  primary: "#8b5cf6", // Purple
+  primaryLight: "rgba(139, 92, 246, 0.1)",
+  secondary: "#3b82f6", // Blue
+  accent: "#06b6d4", // Cyan
+  green: "#10b981",
+  greenBg: "rgba(16, 185, 129, 0.1)",
+  red: "#ef4444",
+  redBg: "rgba(239, 68, 68, 0.1)",
+  text: "#1e293b",
+  textMuted: "#64748b",
+  border: "rgba(148, 163, 184, 0.2)",
 };
 
-// ── Mock candlestick generator
+// ── Mock candlestick generator (replace with real API later)
 function generateCandles(basePrice: number, count = 120): CandlestickData[] {
   const candles: CandlestickData[] = [];
   const now = Math.floor(Date.now() / 1000);
@@ -97,24 +102,6 @@ const ICONS: Record<string, string> = {
   BTC: "₿",
   INR: "₹",
   USDT: "💲",
-  XRP: "✕",
-  DOGE: "🐕",
-  LTC: "Ł",
-  TRX: "⚡",
-  SHIB: "🐶",
-  APT: "🅰️",
-  ARB: "🔵",
-  OP: "🔴",
-  INJ: "⚗️",
-  FIL: "📁",
-  NEAR: "Ⓝ",
-  VET: "🌐",
-  AAVE: "👻",
-  GRT: "🔍",
-  ALGO: "🔷",
-  XLM: "⭐",
-  SAND: "🏖️",
-  SOL: "☀️",
 };
 
 interface MarketRow {
@@ -135,6 +122,7 @@ type OrderType = "limit" | "market";
 export function TradingOverview() {
   const navigate = useNavigate();
   const { data: tradingPairs } = useTradingPairs();
+  const { data: tradingBalances, isLoading: balancesLoading } = useTradingBalances();
 
   const [activeTab, setActiveTab] = useState<Tab>("chart");
   const [searchTerm, setSearchTerm] = useState("");
@@ -147,6 +135,7 @@ export function TradingOverview() {
   const [orderType, setOrderType] = useState<OrderType>("limit");
   const [tradePrice, setTradePrice] = useState("");
   const [tradeAmount, setTradeAmount] = useState("");
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -180,25 +169,25 @@ export function TradingOverview() {
 
     const chart = createChart(chartContainerRef.current, {
       layout: {
-        background: { color: COLORS.bg },
-        textColor: COLORS.textMuted,
+        background: { color: "#ffffff" },
+        textColor: "#64748b",
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: COLORS.border },
-        horzLines: { color: COLORS.border },
+        vertLines: { color: "rgba(148, 163, 184, 0.1)" },
+        horzLines: { color: "rgba(148, 163, 184, 0.1)" },
       },
       crosshair: {
         mode: 0,
-        vertLine: { color: COLORS.blueAlt, width: 1, style: 2 },
-        horzLine: { color: COLORS.blueAlt, width: 1, style: 2 },
+        vertLine: { color: "#8b5cf6", width: 1, style: 2 },
+        horzLine: { color: "#8b5cf6", width: 1, style: 2 },
       },
       rightPriceScale: {
-        borderColor: COLORS.border,
+        borderColor: "rgba(148, 163, 184, 0.2)",
         scaleMargins: { top: 0.1, bottom: 0.2 },
       },
       timeScale: {
-        borderColor: COLORS.border,
+        borderColor: "rgba(148, 163, 184, 0.2)",
         timeVisible: true,
       },
       width: chartContainerRef.current.clientWidth,
@@ -206,12 +195,12 @@ export function TradingOverview() {
     });
 
     const series = chart.addCandlestickSeries({
-      upColor: COLORS.green,
-      downColor: COLORS.red,
-      borderUpColor: COLORS.green,
-      borderDownColor: COLORS.red,
-      wickUpColor: COLORS.green,
-      wickDownColor: COLORS.red,
+      upColor: "#10b981",
+      downColor: "#ef4444",
+      borderUpColor: "#10b981",
+      borderDownColor: "#ef4444",
+      wickUpColor: "#10b981",
+      wickDownColor: "#ef4444",
     });
 
     const candles = generateCandles(selectedPair.price);
@@ -267,17 +256,53 @@ export function TradingOverview() {
     return vol.toFixed(2);
   };
 
-  const handleTrade = () => {
+  // Get real balances
+  const baseBalance = tradingBalances?.find((b) => b.asset_symbol === selectedPair?.baseAsset)?.available || 0;
+  const quoteBalance = tradingBalances?.find((b) => b.asset_symbol === selectedPair?.quoteAsset)?.available || 0;
+
+  const handleTradeClick = () => {
     if (!selectedPair) return;
     if (!tradeAmount || parseFloat(tradeAmount) <= 0) {
-      toast({ title: "Invalid amount", variant: "destructive" });
+      toast({
+        title: "Invalid amount",
+        description: "Please enter a valid amount",
+        variant: "destructive",
+      });
       return;
     }
+
+    // Check balance
+    if (tradeSide === "buy") {
+      const cost = parseFloat(tradePrice || "0") * parseFloat(tradeAmount);
+      if (cost > quoteBalance) {
+        toast({
+          title: "Insufficient balance",
+          description: `You need ${cost.toFixed(4)} ${selectedPair.quoteAsset}`,
+          variant: "destructive",
+        });
+        return;
+      }
+    } else {
+      if (parseFloat(tradeAmount) > baseBalance) {
+        toast({
+          title: "Insufficient balance",
+          description: `You need ${tradeAmount} ${selectedPair.baseAsset}`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    setShowConfirmation(true);
+  };
+
+  const handleConfirmTrade = () => {
     toast({
       title: `${tradeSide === "buy" ? "Buy" : "Sell"} order placed`,
-      description: `${tradeAmount} ${selectedPair.baseAsset} @ ${tradePrice || "market"} ${selectedPair.quoteAsset}`,
+      description: `${tradeAmount} ${selectedPair?.baseAsset} @ ${tradePrice || "market"} ${selectedPair?.quoteAsset}`,
     });
     setTradeAmount("");
+    setShowConfirmation(false);
   };
 
   const tradeTotal = useMemo(() => {
@@ -292,8 +317,8 @@ export function TradingOverview() {
 
   if (!selectedPair) {
     return (
-      <div className="min-h-screen bg-[#0b0e11] flex items-center justify-center">
-        <p className="text-[#848e9c]">Loading markets...</p>
+      <div className="min-h-screen bg-[#f8f9fc] flex items-center justify-center">
+        <p className="text-[#64748b]">Loading markets...</p>
       </div>
     );
   }
@@ -301,23 +326,23 @@ export function TradingOverview() {
   const isUp = selectedPair.change24h >= 0;
 
   return (
-    <div className="min-h-screen bg-[#0b0e11] text-[#eaecef] pb-24">
+    <div className="min-h-screen bg-[#f8f9fc] text-[#1e293b] pb-24">
       {/* ── Header: Pair Info ── */}
-      <div className="sticky top-0 z-20 bg-[#0b0e11]/95 backdrop-blur-xl border-b border-[#2a2e35]">
+      <div className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-[rgba(148,163,184,0.2)]">
         <div className="px-4 pt-4 pb-3">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <span className="text-2xl">{ICONS[selectedPair.baseAsset] || "📊"}</span>
               <div>
-                <h1 className="text-lg font-bold leading-tight">
+                <h1 className="text-lg font-bold leading-tight text-[#1e293b]">
                   {selectedPair.baseAsset}
-                  <span className="text-[#848e9c] font-normal">/{selectedPair.quoteAsset}</span>
+                  <span className="text-[#64748b] font-normal">/{selectedPair.quoteAsset}</span>
                 </h1>
-                <p className="text-xs text-[#848e9c]">Spot</p>
+                <p className="text-xs text-[#64748b]">Spot Trading</p>
               </div>
             </div>
-            <button className="p-2 rounded-lg bg-[#1e2329] hover:bg-[#2a2e35]">
-              <Star className="h-4 w-4 text-[#f0b90b]" />
+            <button className="p-2 rounded-lg bg-[rgba(139,92,246,0.1)] hover:bg-[rgba(139,92,246,0.2)] transition-colors">
+              <Star className="h-4 w-4 text-[#8b5cf6]" />
             </button>
           </div>
 
@@ -329,7 +354,7 @@ export function TradingOverview() {
             <span
               className={cn(
                 "text-sm font-semibold px-2 py-0.5 rounded",
-                isUp ? "bg-[rgba(14,203,129,0.1)] text-[#0ecb81]" : "bg-[rgba(246,70,93,0.1)] text-[#f6465d]",
+                isUp ? "bg-[rgba(16,185,129,0.1)] text-[#10b981]" : "bg-[rgba(239,68,68,0.1)] text-[#ef4444]",
               )}
             >
               {isUp ? "+" : ""}
@@ -340,26 +365,26 @@ export function TradingOverview() {
           {/* Stats Row */}
           <div className="grid grid-cols-4 gap-2 text-xs">
             <div>
-              <div className="text-[#848e9c] mb-0.5">24h High</div>
-              <div className="font-mono text-[#eaecef]">{formatPrice(selectedPair.high24h)}</div>
+              <div className="text-[#64748b] mb-0.5">24h High</div>
+              <div className="font-mono text-[#1e293b] font-semibold">{formatPrice(selectedPair.high24h)}</div>
             </div>
             <div>
-              <div className="text-[#848e9c] mb-0.5">24h Low</div>
-              <div className="font-mono text-[#eaecef]">{formatPrice(selectedPair.low24h)}</div>
+              <div className="text-[#64748b] mb-0.5">24h Low</div>
+              <div className="font-mono text-[#1e293b] font-semibold">{formatPrice(selectedPair.low24h)}</div>
             </div>
             <div>
-              <div className="text-[#848e9c] mb-0.5">24h Vol</div>
-              <div className="font-mono text-[#eaecef]">{formatVolume(selectedPair.volume24h)}</div>
+              <div className="text-[#64748b] mb-0.5">24h Vol</div>
+              <div className="font-mono text-[#1e293b] font-semibold">{formatVolume(selectedPair.volume24h)}</div>
             </div>
             <div>
-              <div className="text-[#848e9c] mb-0.5">Last</div>
-              <div className="font-mono text-[#eaecef]">{formatPrice(selectedPair.price)}</div>
+              <div className="text-[#64748b] mb-0.5">Last</div>
+              <div className="font-mono text-[#1e293b] font-semibold">{formatPrice(selectedPair.price)}</div>
             </div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-[#2a2e35]">
+        <div className="flex border-b border-[rgba(148,163,184,0.2)]">
           {(["chart", "trade", "book", "markets"] as Tab[]).map((tab) => (
             <button
               key={tab}
@@ -367,8 +392,8 @@ export function TradingOverview() {
               className={cn(
                 "flex-1 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors",
                 activeTab === tab
-                  ? "text-[#f0b90b] border-b-2 border-[#f0b90b]"
-                  : "text-[#848e9c] hover:text-[#eaecef]",
+                  ? "text-[#8b5cf6] border-b-2 border-[#8b5cf6]"
+                  : "text-[#64748b] hover:text-[#1e293b]",
               )}
             >
               {tab === "book" ? "Order Book" : tab}
@@ -388,7 +413,9 @@ export function TradingOverview() {
                 onClick={() => setTimeframe(tf)}
                 className={cn(
                   "px-3 py-1.5 rounded text-xs font-semibold transition-all",
-                  timeframe === tf ? "bg-[#f0b90b] text-[#0b0e11]" : "bg-[#1e2329] text-[#848e9c] hover:text-[#eaecef]",
+                  timeframe === tf
+                    ? "bg-[#8b5cf6] text-white shadow-md"
+                    : "bg-white text-[#64748b] hover:bg-[rgba(139,92,246,0.1)] border border-[rgba(148,163,184,0.2)]",
                 )}
               >
                 {tf}
@@ -397,25 +424,10 @@ export function TradingOverview() {
           </div>
 
           {/* Chart */}
-          <div ref={chartContainerRef} className="w-full rounded-lg overflow-hidden border border-[#2a2e35]" />
-
-          {/* Quick Info Cards */}
-          <div className="grid grid-cols-2 gap-3 mt-4">
-            <div className="bg-[#1e2329] rounded-lg p-3 border border-[#2a2e35]">
-              <div className="flex items-center gap-2 mb-1">
-                <TrendingUp className="h-4 w-4 text-[#0ecb81]" />
-                <span className="text-xs text-[#848e9c]">Bullish Signal</span>
-              </div>
-              <p className="text-sm font-semibold">Strong uptrend</p>
-            </div>
-            <div className="bg-[#1e2329] rounded-lg p-3 border border-[#2a2e35]">
-              <div className="flex items-center gap-2 mb-1">
-                <Shield className="h-4 w-4 text-[#1e80ff]" />
-                <span className="text-xs text-[#848e9c]">Volatility</span>
-              </div>
-              <p className="text-sm font-semibold">Moderate</p>
-            </div>
-          </div>
+          <div
+            ref={chartContainerRef}
+            className="w-full rounded-lg overflow-hidden border border-[rgba(148,163,184,0.2)] bg-white"
+          />
         </div>
       )}
 
@@ -423,12 +435,12 @@ export function TradingOverview() {
       {activeTab === "trade" && (
         <div className="px-4 py-4">
           {/* Buy/Sell Toggle */}
-          <div className="flex gap-2 mb-4 p-1 bg-[#1e2329] rounded-lg">
+          <div className="flex gap-2 mb-4 p-1 bg-white rounded-lg border border-[rgba(148,163,184,0.2)]">
             <button
               onClick={() => setTradeSide("buy")}
               className={cn(
                 "flex-1 py-2.5 rounded-md text-sm font-bold transition-all",
-                tradeSide === "buy" ? "bg-[#0ecb81] text-white shadow-lg" : "text-[#848e9c]",
+                tradeSide === "buy" ? "bg-[#10b981] text-white shadow-md" : "text-[#64748b]",
               )}
             >
               BUY
@@ -437,7 +449,7 @@ export function TradingOverview() {
               onClick={() => setTradeSide("sell")}
               className={cn(
                 "flex-1 py-2.5 rounded-md text-sm font-bold transition-all",
-                tradeSide === "sell" ? "bg-[#f6465d] text-white shadow-lg" : "text-[#848e9c]",
+                tradeSide === "sell" ? "bg-[#ef4444] text-white shadow-md" : "text-[#64748b]",
               )}
             >
               SELL
@@ -452,7 +464,9 @@ export function TradingOverview() {
                 onClick={() => setOrderType(type)}
                 className={cn(
                   "px-4 py-1.5 rounded text-xs font-semibold uppercase",
-                  orderType === type ? "bg-[#2a2e35] text-[#f0b90b]" : "text-[#848e9c]",
+                  orderType === type
+                    ? "bg-[rgba(139,92,246,0.1)] text-[#8b5cf6] border border-[rgba(139,92,246,0.3)]"
+                    : "text-[#64748b] border border-[rgba(148,163,184,0.2)]",
                 )}
               >
                 {type}
@@ -462,19 +476,21 @@ export function TradingOverview() {
 
           {/* Price Input */}
           {orderType === "limit" && (
-            <div className="mb-3">
-              <label className="text-xs text-[#848e9c] mb-1.5 block">Price ({selectedPair.quoteAsset})</label>
-              <div className="relative">
+            <div className="mb-4">
+              <label className="text-xs font-semibold text-[#64748b] mb-2 block uppercase tracking-wider">
+                Price ({selectedPair.quoteAsset})
+              </label>
+              <div className="flex gap-2">
                 <input
                   type="number"
                   value={tradePrice}
                   onChange={(e) => setTradePrice(e.target.value)}
                   placeholder="0.00"
-                  className="w-full h-12 px-4 bg-[#1e2329] border border-[#2a2e35] rounded-lg text-sm text-white font-mono focus:outline-none focus:border-[#f0b90b]"
+                  className="flex-1 h-12 px-4 bg-white border border-[rgba(148,163,184,0.3)] rounded-lg text-sm text-[#1e293b] font-mono focus:outline-none focus:border-[#8b5cf6] focus:ring-2 focus:ring-[rgba(139,92,246,0.2)]"
                 />
                 <button
                   onClick={() => setTradePrice(selectedPair.price.toString())}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-[#1e80ff] font-semibold"
+                  className="px-4 h-12 rounded-lg text-xs font-semibold bg-[rgba(139,92,246,0.1)] text-[#8b5cf6] hover:bg-[rgba(139,92,246,0.2)] transition-colors border border-[rgba(139,92,246,0.3)]"
                 >
                   Last
                 </button>
@@ -483,27 +499,30 @@ export function TradingOverview() {
           )}
 
           {/* Amount Input */}
-          <div className="mb-3">
-            <label className="text-xs text-[#848e9c] mb-1.5 block">Amount ({selectedPair.baseAsset})</label>
+          <div className="mb-4">
+            <label className="text-xs font-semibold text-[#64748b] mb-2 block uppercase tracking-wider">
+              Amount ({selectedPair.baseAsset})
+            </label>
             <input
               type="number"
               value={tradeAmount}
               onChange={(e) => setTradeAmount(e.target.value)}
               placeholder="0.00"
-              className="w-full h-12 px-4 bg-[#1e2329] border border-[#2a2e35] rounded-lg text-sm text-white font-mono focus:outline-none focus:border-[#f0b90b]"
+              className="w-full h-12 px-4 bg-white border border-[rgba(148,163,184,0.3)] rounded-lg text-sm text-[#1e293b] font-mono focus:outline-none focus:border-[#8b5cf6] focus:ring-2 focus:ring-[rgba(139,92,246,0.2)]"
             />
           </div>
 
           {/* Percentage Buttons */}
-          <div className="flex gap-2 mb-3">
+          <div className="flex gap-2 mb-4">
             {[25, 50, 75, 100].map((pct) => (
               <button
                 key={pct}
                 onClick={() => {
-                  const maxAmount = 1000; // Would come from balance
+                  const maxAmount =
+                    tradeSide === "buy" ? quoteBalance / (parseFloat(tradePrice) || selectedPair.price) : baseBalance;
                   setTradeAmount(((maxAmount * pct) / 100).toFixed(4));
                 }}
-                className="flex-1 py-1.5 bg-[#1e2329] rounded text-xs font-semibold text-[#848e9c] hover:text-[#eaecef] hover:bg-[#2a2e35]"
+                className="flex-1 py-2 bg-white rounded-lg text-xs font-semibold text-[#64748b] hover:bg-[rgba(139,92,246,0.1)] hover:text-[#8b5cf6] transition-colors border border-[rgba(148,163,184,0.2)]"
               >
                 {pct}%
               </button>
@@ -511,42 +530,48 @@ export function TradingOverview() {
           </div>
 
           {/* Total */}
-          <div className="mb-4 p-3 bg-[#1e2329] rounded-lg border border-[#2a2e35]">
+          <div className="mb-4 p-4 bg-white rounded-lg border border-[rgba(148,163,184,0.2)]">
             <div className="flex justify-between text-xs mb-1">
-              <span className="text-[#848e9c]">Total</span>
-              <span className="text-[#848e9c]">{selectedPair.quoteAsset}</span>
+              <span className="text-[#64748b] font-semibold uppercase tracking-wider">Total</span>
+              <span className="text-[#64748b]">{selectedPair.quoteAsset}</span>
             </div>
-            <div className="text-lg font-bold font-mono text-[#eaecef]">{tradeTotal}</div>
+            <div className="text-xl font-bold font-mono text-[#1e293b]">{tradeTotal}</div>
+          </div>
+
+          {/* Real Balance Card */}
+          <div className="mb-4 p-4 bg-gradient-to-br from-[rgba(139,92,246,0.05)] to-[rgba(59,130,246,0.05)] rounded-lg border border-[rgba(139,92,246,0.2)]">
+            <div className="flex items-center gap-2 mb-3">
+              <Wallet className="h-4 w-4 text-[#8b5cf6]" />
+              <span className="text-xs font-bold text-[#1e293b] uppercase tracking-wider">Available Balance</span>
+            </div>
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-[#64748b]">{selectedPair.quoteAsset}:</span>
+                <span className="font-mono font-bold text-[#1e293b]">
+                  {balancesLoading ? "..." : quoteBalance.toFixed(4)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-[#64748b]">{selectedPair.baseAsset}:</span>
+                <span className="font-mono font-bold text-[#1e293b]">
+                  {balancesLoading ? "..." : baseBalance.toFixed(4)}
+                </span>
+              </div>
+            </div>
           </div>
 
           {/* Submit Button */}
           <button
-            onClick={handleTrade}
+            onClick={handleTradeClick}
             className={cn(
-              "w-full h-12 rounded-lg text-sm font-bold uppercase tracking-wider transition-all shadow-lg",
+              "w-full h-12 rounded-lg text-sm font-bold uppercase tracking-wider transition-all shadow-md",
               tradeSide === "buy"
-                ? "bg-[#0ecb81] hover:bg-[#0db875] text-white"
-                : "bg-[#f6465d] hover:bg-[#e03e53] text-white",
+                ? "bg-[#10b981] hover:bg-[#059669] text-white"
+                : "bg-[#ef4444] hover:bg-[#dc2626] text-white",
             )}
           >
             {tradeSide === "buy" ? "Buy" : "Sell"} {selectedPair.baseAsset}
           </button>
-
-          {/* Balance Info */}
-          <div className="mt-4 p-3 bg-[#1e2329] rounded-lg border border-[#2a2e35]">
-            <div className="flex items-center gap-2 mb-2">
-              <Wallet className="h-4 w-4 text-[#f0b90b]" />
-              <span className="text-xs font-semibold text-[#eaecef]">Available Balance</span>
-            </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-[#848e9c]">{selectedPair.quoteAsset}:</span>
-              <span className="font-mono text-[#eaecef]">1,234.56</span>
-            </div>
-            <div className="flex justify-between text-xs mt-1">
-              <span className="text-[#848e9c]">{selectedPair.baseAsset}:</span>
-              <span className="font-mono text-[#eaecef]">500.00</span>
-            </div>
-          </div>
         </div>
       )}
 
@@ -555,22 +580,17 @@ export function TradingOverview() {
         <div className="px-4 py-4">
           {/* Header */}
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-[#eaecef]">Order Book</h3>
-            <div className="flex gap-1">
-              <button className="p-1.5 rounded bg-[#1e2329] text-[#848e9c]">
-                <Zap className="h-3 w-3" />
-              </button>
-            </div>
+            <h3 className="text-sm font-bold text-[#1e293b]">Order Book</h3>
           </div>
 
           {/* Column Headers */}
-          <div className="grid grid-cols-3 gap-2 text-[10px] text-[#848e9c] uppercase mb-2 px-1">
+          <div className="grid grid-cols-3 gap-2 text-[10px] text-[#64748b] uppercase mb-2 px-1 font-semibold">
             <div>Price ({selectedPair.quoteAsset})</div>
             <div className="text-right">Amount ({selectedPair.baseAsset})</div>
             <div className="text-right">Total</div>
           </div>
 
-          {/* Asks (Sells) - Red - reversed so lowest ask is at bottom */}
+          {/* Asks (Sells) - Red */}
           <div className="space-y-0.5 mb-2">
             {orderBook.asks.slice(-8).map((ask, i) => {
               const width = (ask.total / maxTotal) * 100;
@@ -578,27 +598,27 @@ export function TradingOverview() {
                 <button
                   key={`ask-${i}`}
                   onClick={() => setTradePrice(ask.price.toFixed(6))}
-                  className="relative w-full grid grid-cols-3 gap-2 py-1 px-1 text-xs hover:bg-[#1e2329] rounded"
+                  className="relative w-full grid grid-cols-3 gap-2 py-1.5 px-1 text-xs hover:bg-[rgba(239,68,68,0.05)] rounded transition-colors"
                 >
-                  <div className="absolute right-0 top-0 bottom-0 bg-[#f6465d]/10" style={{ width: `${width}%` }} />
-                  <span className="relative font-mono text-[#f6465d]">{formatPrice(ask.price)}</span>
-                  <span className="relative text-right font-mono text-[#eaecef]">{ask.amount.toFixed(2)}</span>
-                  <span className="relative text-right font-mono text-[#848e9c]">{ask.total.toFixed(2)}</span>
+                  <div
+                    className="absolute right-0 top-0 bottom-0 bg-[rgba(239,68,68,0.1)]"
+                    style={{ width: `${width}%` }}
+                  />
+                  <span className="relative font-mono text-[#ef4444] font-semibold">{formatPrice(ask.price)}</span>
+                  <span className="relative text-right font-mono text-[#1e293b]">{ask.amount.toFixed(2)}</span>
+                  <span className="relative text-right font-mono text-[#64748b]">{ask.total.toFixed(2)}</span>
                 </button>
               );
             })}
           </div>
 
           {/* Spread / Last Price */}
-          <div className="py-2 px-1 my-2 border-y border-[#2a2e35] bg-[#1e2329] rounded">
+          <div className="py-3 px-2 my-2 border-y border-[rgba(148,163,184,0.2)] bg-white rounded">
             <div className="flex items-center justify-between">
-              <span className={cn("text-lg font-bold font-mono", isUp ? "text-[#0ecb81]" : "text-[#f6465d]")}>
+              <span className={cn("text-lg font-bold font-mono", isUp ? "text-[#10b981]" : "text-[#ef4444]")}>
                 {formatPrice(selectedPair.price)}
               </span>
-              <span className="text-xs text-[#848e9c]">≈ ${formatPrice(selectedPair.price)}</span>
-            </div>
-            <div className="text-[10px] text-[#848e9c] mt-0.5">
-              Spread: {formatPrice(orderBook.spread)} ({((orderBook.spread / selectedPair.price) * 100).toFixed(3)}%)
+              <span className="text-xs text-[#64748b]">Spread: {formatPrice(orderBook.spread)}</span>
             </div>
           </div>
 
@@ -610,12 +630,15 @@ export function TradingOverview() {
                 <button
                   key={`bid-${i}`}
                   onClick={() => setTradePrice(bid.price.toFixed(6))}
-                  className="relative w-full grid grid-cols-3 gap-2 py-1 px-1 text-xs hover:bg-[#1e2329] rounded"
+                  className="relative w-full grid grid-cols-3 gap-2 py-1.5 px-1 text-xs hover:bg-[rgba(16,185,129,0.05)] rounded transition-colors"
                 >
-                  <div className="absolute right-0 top-0 bottom-0 bg-[#0ecb81]/10" style={{ width: `${width}%` }} />
-                  <span className="relative font-mono text-[#0ecb81]">{formatPrice(bid.price)}</span>
-                  <span className="relative text-right font-mono text-[#eaecef]">{bid.amount.toFixed(2)}</span>
-                  <span className="relative text-right font-mono text-[#848e9c]">{bid.total.toFixed(2)}</span>
+                  <div
+                    className="absolute right-0 top-0 bottom-0 bg-[rgba(16,185,129,0.1)]"
+                    style={{ width: `${width}%` }}
+                  />
+                  <span className="relative font-mono text-[#10b981] font-semibold">{formatPrice(bid.price)}</span>
+                  <span className="relative text-right font-mono text-[#1e293b]">{bid.amount.toFixed(2)}</span>
+                  <span className="relative text-right font-mono text-[#64748b]">{bid.total.toFixed(2)}</span>
                 </button>
               );
             })}
@@ -628,18 +651,18 @@ export function TradingOverview() {
         <div className="px-4 py-4">
           {/* Search */}
           <div className="relative mb-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#848e9c]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748b]" />
             <input
               type="text"
               placeholder="Search pairs"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-10 pl-10 pr-4 bg-[#1e2329] border border-[#2a2e35] rounded-lg text-sm text-white placeholder:text-[#848e9c] focus:outline-none focus:border-[#f0b90b]"
+              className="w-full h-10 pl-10 pr-4 bg-white border border-[rgba(148,163,184,0.3)] rounded-lg text-sm text-[#1e293b] placeholder:text-[#64748b] focus:outline-none focus:border-[#8b5cf6] focus:ring-2 focus:ring-[rgba(139,92,246,0.2)]"
             />
           </div>
 
           {/* Column Headers */}
-          <div className="grid grid-cols-3 gap-2 text-[10px] text-[#848e9c] uppercase mb-2 px-2">
+          <div className="grid grid-cols-3 gap-2 text-[10px] text-[#64748b] uppercase mb-2 px-2 font-semibold">
             <div>Pair</div>
             <div className="text-right">Price</div>
             <div className="text-right">24h Change</div>
@@ -667,7 +690,7 @@ export function TradingOverview() {
                     setTradePrice(pair.price.toString());
                     setActiveTab("chart");
                   }}
-                  className="w-full grid grid-cols-3 gap-2 py-3 px-2 hover:bg-[#1e2329] rounded transition-colors"
+                  className="w-full grid grid-cols-3 gap-2 py-3 px-2 hover:bg-white rounded-lg transition-colors"
                 >
                   <div className="flex items-center gap-2 text-left">
                     <button
@@ -675,26 +698,26 @@ export function TradingOverview() {
                         e.stopPropagation();
                         toggleFavorite(pair.symbol);
                       }}
-                      className="text-[#848e9c] hover:text-[#f0b90b]"
+                      className="text-[#64748b] hover:text-[#8b5cf6]"
                     >
-                      <Star className={cn("h-4 w-4", isFav && "fill-[#f0b90b] text-[#f0b90b]")} />
+                      <Star className={cn("h-4 w-4", isFav && "fill-[#8b5cf6] text-[#8b5cf6]")} />
                     </button>
                     <div>
-                      <div className="text-sm font-semibold text-[#eaecef]">
+                      <div className="text-sm font-semibold text-[#1e293b]">
                         {pair.baseAsset}
-                        <span className="text-[#848e9c] font-normal">/{pair.quoteAsset}</span>
+                        <span className="text-[#64748b] font-normal">/{pair.quoteAsset}</span>
                       </div>
-                      <div className="text-[10px] text-[#848e9c]">Vol {formatVolume(pair.volume24h || 0)}</div>
+                      <div className="text-[10px] text-[#64748b]">Vol {formatVolume(pair.volume24h || 0)}</div>
                     </div>
                   </div>
-                  <div className="text-right font-mono text-sm text-[#eaecef] self-center">
+                  <div className="text-right font-mono text-sm text-[#1e293b] font-semibold self-center">
                     {formatPrice(pair.price)}
                   </div>
                   <div className="text-right self-center">
                     <span
                       className={cn(
                         "inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold",
-                        pIsUp ? "bg-[rgba(14,203,129,0.1)] text-[#0ecb81]" : "bg-[rgba(246,70,93,0.1)] text-[#f6465d]",
+                        pIsUp ? "bg-[rgba(16,185,129,0.1)] text-[#10b981]" : "bg-[rgba(239,68,68,0.1)] text-[#ef4444]",
                       )}
                     >
                       {pIsUp ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -708,6 +731,82 @@ export function TradingOverview() {
           </div>
         </div>
       )}
+
+      {/* ── Trade Confirmation Dialog ── */}
+      <Dialog open={showConfirmation} onOpenChange={setShowConfirmation}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertCircle className="h-5 w-5 text-[#8b5cf6]" />
+              Confirm {tradeSide === "buy" ? "Buy" : "Sell"} Order
+            </DialogTitle>
+            <DialogDescription>Please review your order details before confirming.</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div className="p-4 bg-[rgba(139,92,246,0.05)] rounded-lg border border-[rgba(139,92,246,0.2)]">
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <div className="text-xs text-[#64748b] mb-1">Pair</div>
+                  <div className="font-bold text-[#1e293b]">
+                    {selectedPair.baseAsset}/{selectedPair.quoteAsset}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#64748b] mb-1">Side</div>
+                  <div className={cn("font-bold", tradeSide === "buy" ? "text-[#10b981]" : "text-[#ef4444]")}>
+                    {tradeSide.toUpperCase()}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#64748b] mb-1">Amount</div>
+                  <div className="font-mono font-bold text-[#1e293b]">
+                    {tradeAmount} {selectedPair.baseAsset}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#64748b] mb-1">Price</div>
+                  <div className="font-mono font-bold text-[#1e293b]">
+                    {orderType === "market" ? "Market" : `${tradePrice} ${selectedPair.quoteAsset}`}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 bg-white rounded-lg border border-[rgba(148,163,184,0.2)]">
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-[#64748b]">Total Cost</span>
+                <span className="text-lg font-bold font-mono text-[#1e293b]">
+                  {tradeTotal} {selectedPair.quoteAsset}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2 p-3 bg-[rgba(245,158,11,0.1)] rounded-lg border border-[rgba(245,158,11,0.3)]">
+              <Info className="h-4 w-4 text-[#f59e0b] flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-[#92400e]">
+                This order will be placed immediately and cannot be cancelled once confirmed.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={() => setShowConfirmation(false)} className="flex-1">
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirmTrade}
+              className={cn(
+                "flex-1",
+                tradeSide === "buy" ? "bg-[#10b981] hover:bg-[#059669]" : "bg-[#ef4444] hover:bg-[#dc2626]",
+              )}
+            >
+              <CheckCircle2 className="h-4 w-4 mr-2" />
+              Confirm {tradeSide === "buy" ? "Buy" : "Sell"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Bottom padding for nav bar */}
       <div className="h-20" />
