@@ -51,7 +51,7 @@ import { formatCurrency } from "@/utils/formatters";
 import { cn } from "@/lib/utils";
 import { useTradingPairs } from "@/hooks/useTradingPairs";
 import { useTradingBalances } from "@/hooks/useTradingBalances";
-import { TradingBalancesCard } from "@/components/wallet/TradingBalancesCard";
+import { TradingBalancesCard } from "@/components/astra/TradingBalancesCard";
 
 // ── Section label component
 function SectionLabel({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -179,43 +179,48 @@ export function WalletPage() {
 
   useUsernameBackfill();
 
-  useEffect(() => {
-    const fetchWalletAddress = async () => {
-      try {
-        if (user?.id) {
-          const addr = await getStoredEvmAddress(user.id);
-          if (addr) {
-            setWalletAddress(addr);
-            return;
-          }
-        }
-        if (wallet?.address) {
-          setWalletAddress(wallet.address);
+  // SECURITY: loadWalletAddress ONLY READS the existing wallet. It never creates one.
+  const loadWalletAddress = React.useCallback(async () => {
+    setWalletLoading(true);
+    try {
+      if (user?.id) {
+        const addr = await getStoredEvmAddress(user.id);
+        if (addr) {
+          setWalletAddress(addr);
           return;
         }
-        const userId = user?.id || null;
-        const localWallet = getStoredWallet(userId);
-        if (localWallet?.address) {
-          setWalletAddress(localWallet.address);
-          return;
-        }
-        try {
-          const onboard = localStorage.getItem("ipg_onboarding_state");
-          if (onboard) {
-            const parsed = JSON.parse(onboard);
-            if (parsed?.walletInfo?.address) setWalletAddress(parsed.walletInfo.address);
-          }
-        } catch {}
-      } catch (error) {
-        console.error("Error fetching wallet address:", error);
-        if (wallet?.address) setWalletAddress(wallet.address);
       }
-    };
-    fetchWalletAddress();
-    const handleAddressUpdate = () => fetchWalletAddress();
+      if (wallet?.address) {
+        setWalletAddress(wallet.address);
+        return;
+      }
+      const userId = user?.id || null;
+      const localWallet = getStoredWallet(userId);
+      if (localWallet?.address) {
+        setWalletAddress(localWallet.address);
+        return;
+      }
+      try {
+        const onboard = localStorage.getItem("ipg_onboarding_state");
+        if (onboard) {
+          const parsed = JSON.parse(onboard);
+          if (parsed?.walletInfo?.address) setWalletAddress(parsed.walletInfo.address);
+        }
+      } catch {}
+    } catch (error) {
+      console.error("Error fetching wallet address:", error);
+      if (wallet?.address) setWalletAddress(wallet.address);
+    } finally {
+      setWalletLoading(false);
+    }
+  }, [user?.id, wallet?.address]);
+
+  useEffect(() => {
+    loadWalletAddress();
+    const handleAddressUpdate = () => loadWalletAddress();
     window.addEventListener("evm:address:updated", handleAddressUpdate);
     return () => window.removeEventListener("evm:address:updated", handleAddressUpdate);
-  }, [user?.id, wallet?.address]);
+  }, [loadWalletAddress]);
 
   const handleCopyAddress = async () => {
     if (!walletAddress) {
@@ -504,7 +509,9 @@ export function WalletPage() {
                 className="font-mono text-[12px] whitespace-nowrap tabular-nums text-accent"
                 data-testid="wallet-evm-address"
               >
-                {showAddress ? walletAddress || "No wallet connected" : "••••••••••••••••••••••••••••••••••••••••"}
+                {showAddress
+                  ? walletAddress || (walletLoading ? "Loading…" : "Tap Reconnect below")
+                  : "••••••••••••••••••••••••••••••••••••••••"}
               </p>
             </div>
           </div>
@@ -542,19 +549,24 @@ export function WalletPage() {
           </div>
         </div>
 
+        {/* SECURITY: no "create new wallet" path for existing users.
+            This block only re-reads the existing wallet — it can NEVER create one. */}
         {!walletAddress && (
-          <div className="p-4 rounded-2xl space-y-3 bg-warning/8 border border-warning/25">
-            <p className="text-[13px] font-bold text-warning">Wallet Setup Required</p>
-            <p className="text-[11px] text-muted-foreground">Create or import a wallet to use this feature.</p>
-            <button
-              onClick={() => {
-                localStorage.setItem("ipg_return_path", "/app/wallet");
-                navigate("/onboarding/wallet");
-              }}
-              className="w-full h-10 rounded-xl text-[13px] font-bold bg-accent text-accent-foreground active:scale-[0.97] transition-transform"
-            >
-              Set Up Wallet Now
-            </button>
+          <div className="p-4 rounded-2xl space-y-3 bg-primary/5 border border-primary/20">
+            <p className="text-[13px] font-bold text-primary">
+              {walletLoading ? "Loading your wallet…" : "Reconnecting your wallet"}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              {walletLoading ? "Please wait, one moment." : "Your wallet is already set up. Tap below to reconnect it."}
+            </p>
+            {!walletLoading && (
+              <button
+                onClick={() => loadWalletAddress()}
+                className="w-full h-10 rounded-xl text-[13px] font-bold bg-primary text-primary-foreground active:scale-[0.97] transition-transform"
+              >
+                Reconnect Wallet
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -637,7 +649,7 @@ export function WalletPage() {
                         <p className="text-[13px] font-mono font-bold tabular-nums text-foreground">
                           {asset.balance.toLocaleString(undefined, { maximumFractionDigits: 6 })}
                         </p>
-                        <p className="text-[10px] font-mono tabular-nums text-muted-foreground tracking-wide">
+                        <p className="text-[10px] font-mono font-bold tabular-nums text-muted-foreground tracking-wide">
                           {asset.symbol}
                         </p>
                       </div>
