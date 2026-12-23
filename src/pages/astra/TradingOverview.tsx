@@ -257,8 +257,8 @@ export function TradingOverview() {
   };
 
   // Get real balances
-  const baseBalance = tradingBalances?.find((b) => b.asset_symbol === selectedPair?.baseAsset)?.available || 0;
-  const quoteBalance = tradingBalances?.find((b) => b.asset_symbol === selectedPair?.quoteAsset)?.available || 0;
+  const baseBalance = tradingBalances?.find((b) => b.symbol === selectedPair?.baseAsset)?.available || 0;
+  const quoteBalance = tradingBalances?.find((b) => b.symbol === selectedPair?.quoteAsset)?.available || 0;
 
   const handleTradeClick = () => {
     if (!selectedPair) return;
