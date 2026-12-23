@@ -1,77 +1,276 @@
-import { Outlet } from "react-router-dom";
-import { NavigationStateManager } from "@/components/navigation/NavigationGuards";
-import { AdminHeaderUnified } from "@/components/admin/unified/AdminHeaderUnified";
-import { AdminSidebarUnified } from "@/components/admin/unified/AdminSidebarUnified";
-import { MobileDrawerSidebar } from "@/components/admin/unified/MobileDrawerSidebar";
-import { CommandPalette } from "@/components/admin/unified/CommandPalette";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { useState, useEffect } from "react";
-import { useTransferNotifications } from "@/hooks/useTransferNotifications";
-import { useTheme } from "next-themes";
+import * as React from "react";
+import { useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Users,
+  Shield,
+  Megaphone,
+  Image,
+  Bell,
+  TrendingUp,
+  Coins,
+  BarChart3,
+  Activity,
+  FileText,
+  Search,
+  AlertTriangle,
+  Percent,
+  Wallet,
+  Settings,
+  Menu,
+  X,
+  ChevronDown,
+  ChevronRight,
+  LogOut,
+  User,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useAuthAdmin } from "@/hooks/useAuthAdmin";
 
-/**
- * Unified Admin Layout
- * - Desktop: sidebar fixed to the left edge (260px, full height)
- * - Main content on the right with page title + breadcrumbs header
- * - Mobile/tablet: slide-in drawer with the same sidebar
- * - Command palette (⌘K)
- */
-const AdminLayoutUnified = () => {
-  const [commandOpen, setCommandOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem("admin-sidebar-collapsed") === "true";
-    } catch {
-      return false;
-    }
+// ── Navigation structure
+const NAV_SECTIONS = [
+  {
+    label: "Overview",
+    items: [
+      { icon: LayoutDashboard, label: "Dashboard", path: "/admin" },
+      { icon: BarChart3, label: "Analytics", path: "/admin/analytics" },
+      { icon: Activity, label: "System Health", path: "/admin/system/health" },
+      { icon: Megaphone, label: "Announcements", path: "/admin/announcements" },
+      { icon: Image, label: "Carousel", path: "/admin/carousel" },
+      { icon: Bell, label: "Ads", path: "/admin/ads" },
+    ],
+  },
+  {
+    label: "Trading",
+    items: [
+      { icon: Coins, label: "Token Management", path: "/admin/tokens" },
+      { icon: TrendingUp, label: "Markets", path: "/admin/markets" },
+      { icon: Activity, label: "Trading Engine", path: "/admin/trading-engine" },
+      { icon: FileText, label: "Trading Orders", path: "/admin/trading-orders" },
+      { icon: FileText, label: "Reconciliation", path: "/admin/trading-reconciliation" },
+      { icon: Search, label: "Forensic Audit", path: "/admin/trading-forensic" },
+      { icon: Percent, label: "Fee Dashboard", path: "/admin/fees" },
+      { icon: Wallet, label: "Fee Collections", path: "/admin/fee-collections" },
+    ],
+  },
+  {
+    label: "Users",
+    items: [
+      { icon: Users, label: "User Management", path: "/admin/users" },
+      { icon: Shield, label: "KYC Review", path: "/admin/kyc" },
+      { icon: User, label: "Verified Users", path: "/admin/kyc/verified" },
+    ],
+  },
+  {
+    label: "BSK Management",
+    items: [
+      { icon: Coins, label: "BSK Overview", path: "/admin/bsk" },
+      { icon: Wallet, label: "BSK Ledger", path: "/admin/bsk-ledger" },
+      { icon: FileText, label: "BSK Loans", path: "/admin/bsk-loans" },
+      { icon: TrendingUp, label: "BSK Transfers", path: "/admin/bsk-send" },
+    ],
+  },
+  {
+    label: "Programs",
+    items: [
+      { icon: LayoutDashboard, label: "Programs", path: "/admin/programs" },
+      { icon: BarChart3, label: "Program Analytics", path: "/admin/programs/analytics" },
+      { icon: Settings, label: "Control Center", path: "/admin/programs/control-center" },
+    ],
+  },
+  {
+    label: "Security",
+    items: [
+      { icon: Shield, label: "Security Events", path: "/admin/security-events" },
+      { icon: AlertTriangle, label: "Withdrawal Reviews", path: "/admin/withdrawal-reviews" },
+      { icon: FileText, label: "Audit Logs", path: "/admin/audit-logs" },
+    ],
+  },
+];
+
+export default function AdminLayoutUnified() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuthAdmin();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    Overview: true,
+    Trading: true,
   });
-  const { setTheme } = useTheme();
 
-  useEffect(() => {
-    setTheme("dark");
-  }, [setTheme]);
+  const toggleSection = (label: string) => {
+    setExpandedSections((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
 
-  useEffect(() => {
-    try {
-      localStorage.setItem("admin-sidebar-collapsed", String(sidebarCollapsed));
-    } catch {
-      /* ignore storage failures */
-    }
-  }, [sidebarCollapsed]);
-
-  useTransferNotifications();
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/admin/login");
+  };
 
   return (
-    <NavigationStateManager>
-      <SidebarProvider defaultOpen={true}>
-        <div className="flex h-screen w-full overflow-hidden">
-          <AdminSidebarUnified
-            collapsed={sidebarCollapsed}
-            onCollapsedChange={setSidebarCollapsed}
-            className={sidebarCollapsed ? "hidden h-full w-[72px] shrink-0 lg:flex" : "hidden h-full w-[264px] shrink-0 lg:flex"}
-          />
-
-          <MobileDrawerSidebar open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-
-          <div className="flex min-w-0 flex-1 flex-col bg-[hsl(240_35%_7%)] text-foreground">
-            <AdminHeaderUnified
-              onCommandOpen={() => setCommandOpen(true)}
-              onMobileMenuOpen={() => setMobileMenuOpen(true)}
-            />
-
-            <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
-              <div className="mx-auto w-full max-w-[1400px] p-4 md:p-6 lg:p-8">
-                <Outlet />
-              </div>
-            </main>
-          </div>
-
-          <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+    <div className="min-h-screen bg-[#0a0e17] text-[#eaecef]">
+      {/* ── Mobile Header ── */}
+      <header className="sticky top-0 z-30 lg:hidden bg-[#0a0e17]/95 backdrop-blur-xl border-b border-[#1e2329]">
+        <div className="flex items-center justify-between px-4 py-3">
+          <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg hover:bg-[#1e2329] transition-colors">
+            <Menu className="h-5 w-5 text-[#eaecef]" />
+          </button>
+          <h1 className="text-lg font-bold">Admin</h1>
+          <button className="p-2 rounded-lg hover:bg-[#1e2329] transition-colors">
+            <Search className="h-5 w-5 text-[#eaecef]" />
+          </button>
         </div>
-      </SidebarProvider>
-    </NavigationStateManager>
-  );
-};
+      </header>
 
-export default AdminLayoutUnified;
+      {/* ── Sidebar Overlay (Mobile) ── */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* ── Sidebar ── */}
+      <aside
+        className={cn(
+          "fixed top-0 left-0 z-50 h-full w-72 bg-[#0a0e17] border-r border-[#1e2329] transition-transform duration-300",
+          "lg:translate-x-0 lg:static lg:z-auto",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full",
+        )}
+      >
+        {/* Sidebar Header */}
+        <div className="flex items-center justify-between px-4 py-4 border-b border-[#1e2329]">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+              <span className="text-xs font-bold text-white">IPG</span>
+            </div>
+            <span className="text-sm font-bold text-[#eaecef]">Admin Console</span>
+          </div>
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 rounded hover:bg-[#1e2329]">
+            <X className="h-4 w-4 text-[#848e9c]" />
+          </button>
+        </div>
+
+        {/* Search */}
+        <div className="px-4 py-3 border-b border-[#1e2329]">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#848e9c]" />
+            <input
+              type="text"
+              placeholder="Search pages..."
+              className="w-full h-9 pl-9 pr-3 bg-[#1e2329] border border-[#2a2e35] rounded-lg text-sm text-[#eaecef] placeholder:text-[#848e9c] focus:outline-none focus:border-[#f0b90b]"
+            />
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+          {NAV_SECTIONS.map((section) => {
+            const isExpanded = expandedSections[section.label];
+            return (
+              <div key={section.label} className="space-y-1">
+                <button
+                  onClick={() => toggleSection(section.label)}
+                  className="flex items-center justify-between w-full px-3 py-2 text-xs font-semibold text-[#848e9c] uppercase tracking-wider hover:text-[#eaecef] transition-colors"
+                >
+                  <span>{section.label}</span>
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] text-[#848e9c]">{section.items.length}</span>
+                    {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                  </div>
+                </button>
+
+                {isExpanded && (
+                  <div className="space-y-0.5">
+                    {section.items.map((item) => {
+                      const isActive = location.pathname === item.path;
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.path}
+                          onClick={() => {
+                            navigate(item.path);
+                            setSidebarOpen(false);
+                          }}
+                          className={cn(
+                            "flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm transition-all",
+                            isActive
+                              ? "bg-[#f0b90b]/10 text-[#f0b90b] border border-[#f0b90b]/20"
+                              : "text-[#848e9c] hover:bg-[#1e2329] hover:text-[#eaecef]",
+                          )}
+                        >
+                          <Icon className="h-4 w-4 flex-shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* User Profile */}
+        <div className="border-t border-[#1e2329] p-4">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="h-9 w-9 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+              <span className="text-xs font-bold text-white">{user?.email?.[0]?.toUpperCase() || "A"}</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-[#eaecef] truncate">Admin</p>
+              <p className="text-xs text-[#848e9c] truncate">{user?.email || "admin@ipg.com"}</p>
+            </div>
+          </div>
+          <button
+            onClick={handleSignOut}
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm text-[#848e9c] hover:bg-[#1e2329] hover:text-[#eaecef] transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* ── Main Content ── */}
+      <div className="lg:ml-0">
+        {/* Desktop Header */}
+        <header className="hidden lg:flex sticky top-0 z-20 bg-[#0a0e17]/95 backdrop-blur-xl border-b border-[#1e2329]">
+          <div className="flex items-center justify-between px-6 py-4 flex-1">
+            <div>
+              <h1 className="text-xl font-bold text-[#eaecef]">
+                {NAV_SECTIONS.flatMap((s) => s.items).find((i) => i.path === location.pathname)?.label || "Dashboard"}
+              </h1>
+              <p className="text-xs text-[#848e9c] mt-0.5">
+                {new Date().toLocaleDateString("en-US", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button className="p-2 rounded-lg hover:bg-[#1e2329] transition-colors">
+                <Search className="h-5 w-5 text-[#848e9c]" />
+              </button>
+              <button className="relative p-2 rounded-lg hover:bg-[#1e2329] transition-colors">
+                <Bell className="h-5 w-5 text-[#848e9c]" />
+                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[#f6465d]" />
+              </button>
+              <div className="h-9 w-9 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                <span className="text-xs font-bold text-white">{user?.email?.[0]?.toUpperCase() || "A"}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Page Content */}
+        <main className="p-4 lg:p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
