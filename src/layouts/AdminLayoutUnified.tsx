@@ -227,19 +227,7 @@ export default function AdminLayoutUnified() {
         {/* Desktop header */}
         <header className="hidden lg:flex sticky top-0 z-20 bg-[#0a0e17]/95 backdrop-blur-xl border-b border-[#1e2329]">
           <div className="flex items-center justify-between px-6 py-4 w-full">
-            <div>
-              <h1 className="text-xl font-bold">
-                {NAV_SECTIONS.flatMap((s) => s.items).find((i) => i.path === location.pathname)?.label || "Dashboard"}
-              </h1>
-              <p className="text-xs text-[#848e9c] mt-0.5">
-                {new Date().toLocaleDateString("en-US", {
-                  weekday: "long",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </p>
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#848e9c]">Admin Console</p>
             <div className="flex items-center gap-3">
               <button className="p-2 rounded-lg hover:bg-[#1e2329]">
                 <Search className="h-5 w-5 text-[#848e9c]" />
