@@ -89,6 +89,8 @@ const NAV_SECTIONS = [
   },
 ];
 
+const SIDEBAR_WIDTH = "w-64"; // 256px
+
 export default function AdminLayoutUnified() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -131,11 +133,12 @@ export default function AdminLayoutUnified() {
         />
       )}
 
-      {/* ── Sidebar ── */}
+      {/* ── Sidebar (Fixed on all screens) ── */}
       <aside
         className={cn(
-          "fixed top-0 left-0 z-50 h-full w-72 bg-[#0a0e17] border-r border-[#1e2329] transition-transform duration-300",
-          "lg:translate-x-0 lg:static lg:z-auto",
+          "fixed top-0 left-0 z-50 h-full bg-[#0a0e17] border-r border-[#1e2329] transition-transform duration-300",
+          SIDEBAR_WIDTH,
+          "lg:translate-x-0", // Always visible on desktop
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -165,7 +168,7 @@ export default function AdminLayoutUnified() {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1" style={{ maxHeight: "calc(100vh - 200px)" }}>
           {NAV_SECTIONS.map((section) => {
             const isExpanded = expandedSections[section.label];
             return (
@@ -233,8 +236,8 @@ export default function AdminLayoutUnified() {
         </div>
       </aside>
 
-      {/* ── Main Content ── */}
-      <div className="lg:ml-0">
+      {/* ── Main Content (Pushed right on desktop) ── */}
+      <div className={cn("min-h-screen", "lg:ml-64")}>
         {/* Desktop Header */}
         <header className="hidden lg:flex sticky top-0 z-20 bg-[#0a0e17]/95 backdrop-blur-xl border-b border-[#1e2329]">
           <div className="flex items-center justify-between px-6 py-4 flex-1">
