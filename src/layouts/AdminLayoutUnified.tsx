@@ -241,7 +241,7 @@ export default function AdminLayoutUnified() {
           </div>
         </header>
 
-        <main className="flex-1 min-h-0 p-4 lg:p-6">
+        <main className="flex-1 min-h-0 overflow-y-auto p-4 lg:p-6">
           <Outlet />
         </main>
       </div>
