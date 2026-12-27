@@ -107,24 +107,24 @@ export default function AdminLayoutUnified() {
 
   const SidebarBody = (
     <>
-      <div className="flex items-center justify-between px-4 py-4 border-b border-[#1e2329]">
+      <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
             <span className="text-xs font-bold text-white">IPG</span>
           </div>
-          <span className="text-sm font-bold text-[#eaecef]">Admin</span>
+          <span className="text-sm font-bold text-white">Admin Console</span>
         </div>
-        <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 rounded hover:bg-[#1e2329]">
-          <X className="h-4 w-4 text-[#848e9c]" />
+        <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 rounded hover:bg-white/10">
+          <X className="h-4 w-4 text-white/60" />
         </button>
       </div>
-      <div className="px-4 py-3 border-b border-[#1e2329]">
+      <div className="px-4 py-3 border-b border-white/10">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#848e9c]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
           <input
             type="text"
             placeholder="Search pages..."
-            className="w-full h-9 pl-9 pr-3 bg-[#1e2329] border border-[#2a2e35] rounded-lg text-sm text-[#eaecef] placeholder:text-[#848e9c] focus:outline-none focus:border-[#f0b90b]"
+            className="w-full h-9 pl-9 pr-3 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-purple-500"
           />
         </div>
       </div>
@@ -135,7 +135,7 @@ export default function AdminLayoutUnified() {
             <div key={section.label} className="space-y-1">
               <button
                 onClick={() => toggle(section.label)}
-                className="flex items-center justify-between w-full px-3 py-2 text-xs font-semibold text-[#848e9c] uppercase tracking-wider hover:text-[#eaecef]"
+                className="flex items-center justify-between w-full px-3 py-2 text-xs font-semibold text-white/50 uppercase tracking-wider hover:text-white"
               >
                 <span>{section.label}</span>
                 <span className="flex items-center gap-1">
@@ -154,8 +154,8 @@ export default function AdminLayoutUnified() {
                       className={cn(
                         "flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm transition-all",
                         active
-                          ? "bg-[#f0b90b]/10 text-[#f0b90b] border border-[#f0b90b]/20"
-                          : "text-[#848e9c] hover:bg-[#1e2329] hover:text-[#eaecef]",
+                          ? "bg-purple-500/15 text-purple-300 border border-purple-500/30"
+                          : "text-white/60 hover:bg-white/5 hover:text-white",
                       )}
                     >
                       <Icon className="h-4 w-4 flex-shrink-0" />
@@ -167,19 +167,19 @@ export default function AdminLayoutUnified() {
           );
         })}
       </nav>
-      <div className="border-t border-[#1e2329] p-4">
+      <div className="border-t border-white/10 p-4">
         <div className="flex items-center gap-3 mb-3">
           <div className="h-9 w-9 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
             <span className="text-xs font-bold text-white">{user?.email?.[0]?.toUpperCase() || "A"}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[#eaecef] truncate">Admin</p>
-            <p className="text-xs text-[#848e9c] truncate">{user?.email || "admin@ipg.com"}</p>
+            <p className="text-sm font-semibold text-white truncate">Admin</p>
+            <p className="text-xs text-white/50 truncate">{user?.email || "admin@ipg.com"}</p>
           </div>
         </div>
         <button
           onClick={handleSignOut}
-          className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm text-[#848e9c] hover:bg-[#1e2329] hover:text-[#eaecef]"
+          className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm text-white/60 hover:bg-white/5 hover:text-white"
         >
           <LogOut className="h-4 w-4" /> Sign Out
         </button>
@@ -188,51 +188,51 @@ export default function AdminLayoutUnified() {
   );
 
   return (
-    <div className="!w-full !max-w-none !m-0 !p-0 min-h-screen bg-[#0a0e17] text-[#eaecef]">
-      {/* Desktop sidebar: FIXED at left edge */}
-      <aside className="hidden lg:block fixed left-0 top-0 bottom-0 w-64 bg-[#0a0e17] border-r border-[#1e2329] z-30">
+    <div className="dark flex min-h-screen w-full bg-[#0a0e17] text-white">
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 flex-col bg-[#0c111c] border-r border-white/10">
         {SidebarBody}
       </aside>
 
-      {/* Mobile sidebar: FIXED overlay */}
+      {/* Mobile overlay */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 z-40 bg-black/70 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 bg-[#0a0e17] border-r border-[#1e2329] transition-transform duration-300 lg:hidden",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full",
+          "fixed inset-y-0 left-0 z-50 w-64 flex flex-col bg-[#0c111c] border-r border-white/10 transition-transform duration-300 lg:hidden",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full pointer-events-none",
         )}
       >
         {SidebarBody}
       </aside>
 
-      {/* Main content: pushed right by sidebar width */}
-      <div className="lg:ml-64 min-h-screen flex flex-col">
+      {/* Main column — min-h-0 lets the page scroll */}
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         {/* Mobile header */}
-        <header className="sticky top-0 z-30 lg:hidden bg-[#0a0e17]/95 backdrop-blur-xl border-b border-[#1e2329]">
+        <header className="sticky top-0 z-30 lg:hidden bg-[#0a0e17]/95 backdrop-blur-xl border-b border-white/10">
           <div className="flex items-center justify-between px-4 py-3">
-            <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg hover:bg-[#1e2329]">
+            <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg hover:bg-white/10">
               <Menu className="h-5 w-5" />
             </button>
             <h1 className="text-lg font-bold">Admin</h1>
-            <button className="p-2 rounded-lg hover:bg-[#1e2329]">
+            <button className="p-2 rounded-lg hover:bg-white/10">
               <Search className="h-5 w-5" />
             </button>
           </div>
         </header>
 
-        {/* Desktop header: slim utility bar */}
-        <header className="hidden lg:flex sticky top-0 z-20 bg-[#0a0e17]/95 backdrop-blur-xl border-b border-[#1e2329]">
+        {/* Desktop header */}
+        <header className="hidden lg:flex sticky top-0 z-20 bg-[#0a0e17]/95 backdrop-blur-xl border-b border-white/10">
           <div className="flex items-center justify-between px-6 py-3 w-full">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#848e9c]">Admin Console</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/50">Admin Console</p>
             <div className="flex items-center gap-3">
-              <button className="p-2 rounded-lg hover:bg-[#1e2329]">
-                <Search className="h-5 w-5 text-[#848e9c]" />
+              <button className="p-2 rounded-lg hover:bg-white/10">
+                <Search className="h-5 w-5 text-white/60" />
               </button>
-              <button className="relative p-2 rounded-lg hover:bg-[#1e2329]">
-                <Bell className="h-5 w-5 text-[#848e9c]" />
-                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[#f6465d]" />
+              <button className="relative p-2 rounded-lg hover:bg-white/10">
+                <Bell className="h-5 w-5 text-white/60" />
+                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500" />
               </button>
               <div className="h-9 w-9 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
                 <span className="text-xs font-bold text-white">{user?.email?.[0]?.toUpperCase() || "A"}</span>
@@ -241,7 +241,7 @@ export default function AdminLayoutUnified() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6">
+        <main className="flex-1 min-h-0 p-4 lg:p-6">
           <Outlet />
         </main>
       </div>
