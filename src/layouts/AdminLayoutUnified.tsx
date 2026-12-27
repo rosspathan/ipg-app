@@ -100,13 +100,11 @@ export default function AdminLayoutUnified() {
     navigate(path);
     setSidebarOpen(false);
   };
-
   const handleSignOut = async () => {
     await signOut();
     navigate("/admin/login");
   };
 
-  // Shared sidebar body (rendered once, reused for desktop + mobile)
   const SidebarBody = (
     <>
       <div className="flex items-center justify-between px-4 py-4 border-b border-[#1e2329]">
@@ -114,7 +112,7 @@ export default function AdminLayoutUnified() {
           <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
             <span className="text-xs font-bold text-white">IPG</span>
           </div>
-          <span className="text-sm font-bold text-[#eaecef]">Admin Console</span>
+          <span className="text-sm font-bold text-[#eaecef]">Admin</span>
         </div>
         <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 rounded hover:bg-[#1e2329]">
           <X className="h-4 w-4 text-[#848e9c]" />
@@ -190,27 +188,27 @@ export default function AdminLayoutUnified() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#0a0e17] text-[#eaecef]">
-      {/* Desktop sidebar: in-flow flex column (no fixed, no margin math) */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 flex-col bg-[#0a0e17] border-r border-[#1e2329]">
+    <div className="!w-full !max-w-none !m-0 !p-0 min-h-screen bg-[#0a0e17] text-[#eaecef]">
+      {/* Desktop sidebar: FIXED at left edge */}
+      <aside className="hidden lg:block fixed left-0 top-0 bottom-0 w-64 bg-[#0a0e17] border-r border-[#1e2329] z-30">
         {SidebarBody}
       </aside>
 
-      {/* Mobile sidebar: fixed overlay */}
+      {/* Mobile sidebar: FIXED overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 flex flex-col bg-[#0a0e17] border-r border-[#1e2329] transition-transform duration-300 lg:hidden",
+          "fixed inset-y-0 left-0 z-50 w-64 bg-[#0a0e17] border-r border-[#1e2329] transition-transform duration-300 lg:hidden",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {SidebarBody}
       </aside>
 
-      {/* Main column: flex-1 + min-w-0 so inner grids can't blow out width */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Main content: pushed right by sidebar width */}
+      <div className="lg:ml-64 min-h-screen flex flex-col">
         {/* Mobile header */}
         <header className="sticky top-0 z-30 lg:hidden bg-[#0a0e17]/95 backdrop-blur-xl border-b border-[#1e2329]">
           <div className="flex items-center justify-between px-4 py-3">
@@ -224,9 +222,9 @@ export default function AdminLayoutUnified() {
           </div>
         </header>
 
-        {/* Desktop header */}
+        {/* Desktop header: slim utility bar */}
         <header className="hidden lg:flex sticky top-0 z-20 bg-[#0a0e17]/95 backdrop-blur-xl border-b border-[#1e2329]">
-          <div className="flex items-center justify-between px-6 py-4 w-full">
+          <div className="flex items-center justify-between px-6 py-3 w-full">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#848e9c]">Admin Console</p>
             <div className="flex items-center gap-3">
               <button className="p-2 rounded-lg hover:bg-[#1e2329]">
