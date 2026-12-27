@@ -1198,3 +1198,11 @@ All colors MUST be HSL.
     -webkit-touch-callout: none;
   }
 }
+/* Admin: guarantee vertical scroll + dark native controls inside admin */
+.admin-scroll,
+.admin-scroll * {
+  overscroll-behavior-y: auto;
+}
+.dark {
+  color-scheme: dark;
+}
