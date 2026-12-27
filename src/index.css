@@ -13,7 +13,7 @@ All colors MUST be HSL.
        Mobile-first admin console with Purple theme
        Reference: src/design-system/nova-admin-tokens.ts
        =============================================== */
-    
+
     /* Deep Galaxy DS - Primary = Cyan, Secondary = Indigo */
     --primary: 186 100% 50%; /* #00E5FF Cyan */
     --primary-foreground: 230 80% 4%;
@@ -105,8 +105,8 @@ All colors MUST be HSL.
     --bsr: max(env(safe-area-inset-right, 0px), var(--vvr, 0px), 8px);
 
     /* Nova Admin DS Typography */
-    --font-heading: 'Space Grotesk', system-ui, sans-serif;
-    --font-body: 'Inter', system-ui, sans-serif;
+    --font-heading: "Space Grotesk", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
 
     /* Purple Nova Motion - 120/220/320ms */
     --duration-micro: 120ms;
@@ -118,8 +118,8 @@ All colors MUST be HSL.
 
     /* Easing - Purple Nova Smooth */
     --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1);
-    --ease-accelerate: cubic-bezier(0.4, 0.0, 1, 1);
+    --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+    --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
     --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
 
     /* Typography Scale */
@@ -152,35 +152,35 @@ All colors MUST be HSL.
        Professional, minimal, world-class UX
        Reference: src/design-system/admin-clean-tokens.ts
        =============================================== */
-    
+
     /* Clean Background System - Pure Dark */
-    --clean-bg-primary: 220 13% 4%;      /* #0A0B0D */
-    --clean-bg-secondary: 220 13% 7%;    /* #111318 */
-    --clean-bg-tertiary: 220 13% 10%;    /* #1A1D24 */
-    --clean-bg-hover: 220 13% 12%;       /* #1E2128 */
-    
+    --clean-bg-primary: 220 13% 4%; /* #0A0B0D */
+    --clean-bg-secondary: 220 13% 7%; /* #111318 */
+    --clean-bg-tertiary: 220 13% 10%; /* #1A1D24 */
+    --clean-bg-hover: 220 13% 12%; /* #1E2128 */
+
     /* Clean Border System - Subtle */
     --clean-border-default: 220 13% 14%; /* #22252B */
     --clean-border-subtle: 220 13% 14% / 0.4;
     --clean-border-focus: 262 100% 65%;
-    
+
     /* Clean Text System - High Contrast */
-    --clean-text-primary: 0 0% 98%;      /* #FAFAFA */
-    --clean-text-secondary: 220 9% 65%;  /* #9CA3AF */
-    --clean-text-muted: 220 9% 46%;      /* #6B7280 */
+    --clean-text-primary: 0 0% 98%; /* #FAFAFA */
+    --clean-text-secondary: 220 9% 65%; /* #9CA3AF */
+    --clean-text-muted: 220 9% 46%; /* #6B7280 */
     --clean-text-inverse: 220 13% 4%;
-    
+
     /* Clean Interactive - Purple Accent Only */
-    --clean-interactive-primary: 262 100% 65%;    /* #7C4DFF */
-    --clean-interactive-hover: 262 100% 70%;      /* #8F5FFF */
-    --clean-interactive-active: 262 100% 60%;     /* #6A3FFF */
-    
+    --clean-interactive-primary: 262 100% 65%; /* #7C4DFF */
+    --clean-interactive-hover: 262 100% 70%; /* #8F5FFF */
+    --clean-interactive-active: 262 100% 60%; /* #6A3FFF */
+
     /* Clean Status Colors */
-    --clean-success: 152 64% 48%;        /* #2BD67B */
-    --clean-warning: 33 93% 60%;         /* #F7A53B */
-    --clean-danger: 0 84% 60%;           /* #EF4444 */
-    --clean-info: 217 91% 60%;           /* #3B82F6 */
-    
+    --clean-success: 152 64% 48%; /* #2BD67B */
+    --clean-warning: 33 93% 60%; /* #F7A53B */
+    --clean-danger: 0 84% 60%; /* #EF4444 */
+    --clean-info: 217 91% 60%; /* #3B82F6 */
+
     /* Clean Shadows - Minimal */
     --clean-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --clean-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
@@ -189,43 +189,43 @@ All colors MUST be HSL.
 
   /* Light mode - Premium Fintech Glass */
   .light {
-    --background: 225 40% 96%;        /* soft lavender-blue tint */
-    --foreground: 222 47% 11%;        /* deep navy text */
-    
-    --card: 225 30% 97%;              /* NOT pure white - subtle blue tint */
+    --background: 225 40% 96%; /* soft lavender-blue tint */
+    --foreground: 222 47% 11%; /* deep navy text */
+
+    --card: 225 30% 97%; /* NOT pure white - subtle blue tint */
     --card-foreground: 222 47% 11%;
     --card-glass: 225 30% 97% / 0.65;
-    
+
     --popover: 225 25% 98%;
     --popover-foreground: 222 47% 11%;
-    
-    --primary: 220 100% 50%;          /* #0066FF */
+
+    --primary: 220 100% 50%; /* #0066FF */
     --primary-foreground: 0 0% 100%;
     --primary-glow: 220 100% 65%;
-    
+
     --secondary: 228 30% 94%;
     --secondary-foreground: 222 47% 11%;
-    
+
     --muted: 228 25% 93%;
     --muted-foreground: 222 12% 46%;
-    
-    --accent: 245 58% 57%;            /* #6366f1 indigo */
+
+    --accent: 245 58% 57%; /* #6366f1 indigo */
     --accent-foreground: 0 0% 100%;
     --accent-glow: 245 58% 70%;
-    
+
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    
+
     --border: 225 25% 88%;
     --input: 225 20% 91%;
     --ring: 220 100% 50%;
-    
+
     --success: 152 64% 42%;
     --success-foreground: 0 0% 100%;
-    
+
     --warning: 33 93% 54%;
     --warning-foreground: 0 0% 100%;
-    
+
     --danger: 0 84% 60%;
     --danger-foreground: 0 0% 100%;
 
@@ -234,8 +234,7 @@ All colors MUST be HSL.
     --premium-foreground: 0 0% 100%;
     --premium-glow: 41 90% 62%;
     --gradient-premium: linear-gradient(135deg, hsl(41 82% 52%), hsl(36 90% 46%));
-    
-    
+
     /* Premium Fintech Gradients */
     --gradient-primary: linear-gradient(135deg, hsl(220 100% 50%), hsl(245 58% 57%));
     --gradient-card: linear-gradient(145deg, hsl(225 30% 98% / 0.9), hsl(228 40% 96% / 0.7));
@@ -243,7 +242,7 @@ All colors MUST be HSL.
     --gradient-glow: radial-gradient(circle at center, hsl(220 100% 50% / 0.08), transparent 70%);
     --gradient-ring: conic-gradient(from 0deg, hsl(220 100% 50%), hsl(245 58% 57%), hsl(220 100% 50%));
     --gradient-glass: linear-gradient(135deg, hsl(0 0% 100% / 0.95), hsl(228 40% 97% / 0.65));
-    
+
     /* Premium Deep Shadows */
     --shadow-card: 0 2px 8px hsl(222 47% 11% / 0.04), 0 12px 40px hsl(220 100% 50% / 0.06);
     --shadow-button: 0 4px 16px hsl(220 100% 50% / 0.22), 0 1px 4px hsl(222 47% 11% / 0.08);
@@ -251,11 +250,11 @@ All colors MUST be HSL.
     --shadow-neon: 0 0 20px hsl(220 100% 50% / 0.18);
     --shadow-fab: 0 8px 28px hsl(220 100% 50% / 0.3);
     --shadow-ambient: 0 4px 24px hsl(222 47% 11% / 0.06);
-    
+
     --glow-primary: hsl(220 100% 50% / 0.12);
     --glow-accent: hsl(245 58% 57% / 0.1);
     --rim-light: hsl(0 0% 100% / 0.95);
-    
+
     --sidebar-background: 225 25% 98%;
     --sidebar-foreground: 222 47% 11%;
     --sidebar-primary: 220 100% 50%;
@@ -268,69 +267,65 @@ All colors MUST be HSL.
 
   /* Dark mode - Premium Crypto Exchange (Deep Navy / Onyx) */
   .dark {
-    --background: 215 54% 5%;         /* #060C16 deep navy-blue */
-    --foreground: 205 30% 97%;        /* clean soft white */
-    
-    --card: 214 40% 8%;               /* refined deep blue surface */
+    --background: 215 54% 5%; /* #060C16 deep navy-blue */
+    --foreground: 205 30% 97%; /* clean soft white */
+
+    --card: 214 40% 8%; /* refined deep blue surface */
     --card-foreground: 205 30% 97%;
     --card-glass: 214 42% 9% / 0.55;
-    
+
     --popover: 215 44% 6%;
     --popover-foreground: 205 30% 97%;
-    
-    --primary: 211 92% 56%;           /* royal azure blue */
+
+    --primary: 211 92% 56%; /* royal azure blue */
     --primary-foreground: 0 0% 100%;
     --primary-glow: 202 96% 70%;
-    
-    --secondary: 158 80% 44%;         /* emerald green */
+
+    --secondary: 158 80% 44%; /* emerald green */
     --secondary-foreground: 0 0% 100%;
-    
+
     --muted: 215 24% 12%;
-    --muted-foreground: 213 16% 64%;  /* soft, readable muted text */
-    
-    --accent: 189 88% 50%;            /* cyan-teal bridge */
+    --muted-foreground: 213 16% 64%; /* soft, readable muted text */
+
+    --accent: 189 88% 50%; /* cyan-teal bridge */
     --accent-foreground: 217 60% 6%;
-    --accent-glow: 168 82% 56%;       /* teal-green */
-    
+    --accent-glow: 168 82% 56%; /* teal-green */
+
     --destructive: 0 74% 60%;
     --destructive-foreground: 210 30% 97%;
-    
-    --border: 210 26% 16%;            /* cool blue hairline */
+
+    --border: 210 26% 16%; /* cool blue hairline */
     --input: 214 28% 10%;
     --ring: 189 88% 50%;
-    
-    --success: 156 76% 46%;           /* rich emerald */
+
+    --success: 156 76% 46%; /* rich emerald */
     --success-foreground: 0 0% 100%;
-    
-    --warning: 38 92% 58%;            /* amber */
+
+    --warning: 38 92% 58%; /* amber */
     --warning-foreground: 217 60% 6%;
-    
-    --danger: 0 74% 60%;              /* clean red */
+
+    --danger: 0 74% 60%; /* clean red */
     --danger-foreground: 210 30% 97%;
 
     /* Gold premium highlight (VIP / premium surfaces) */
-    --premium: 41 88% 60%;            /* #EBC04E gold */
+    --premium: 41 88% 60%; /* #EBC04E gold */
     --premium-foreground: 217 60% 6%;
     --premium-glow: 41 95% 72%;
-    
+
     /* Premium Layered Shadows & Glows — blue/green */
-    --shadow-card: 
-      0 2px 8px hsl(215 60% 1% / 0.55),
-      0 16px 48px hsl(215 60% 1% / 0.45),
-      0 0 0 0.5px hsl(189 88% 50% / 0.06);
-    --shadow-elevated: 
-      0 8px 24px hsl(215 60% 1% / 0.6),
-      0 28px 80px hsl(215 60% 1% / 0.5),
-      0 0 0 0.5px hsl(189 88% 50% / 0.10);
+    --shadow-card:
+      0 2px 8px hsl(215 60% 1% / 0.55), 0 16px 48px hsl(215 60% 1% / 0.45), 0 0 0 0.5px hsl(189 88% 50% / 0.06);
+    --shadow-elevated:
+      0 8px 24px hsl(215 60% 1% / 0.6), 0 28px 80px hsl(215 60% 1% / 0.5), 0 0 0 0.5px hsl(189 88% 50% / 0.1);
     --shadow-button: 0 4px 20px hsl(211 92% 56% / 0.32), 0 0 1px hsl(189 88% 50% / 0.4);
     --shadow-neon: 0 0 18px hsl(189 88% 50% / 0.32), 0 0 54px hsl(189 88% 50% / 0.12), 0 0 90px hsl(158 80% 44% / 0.08);
     --shadow-fab: 0 8px 36px hsl(211 92% 56% / 0.32), 0 0 2px hsl(189 88% 50% / 0.5);
     --shadow-ambient: 0 8px 40px hsl(158 80% 44% / 0.12), 0 0 70px hsl(189 88% 50% / 0.05);
-    
-    --glow-primary: hsl(211 92% 56% / 0.30);
+
+    --glow-primary: hsl(211 92% 56% / 0.3);
     --glow-accent: hsl(158 80% 44% / 0.24);
     --rim-light: hsl(0 0% 100% / 0.07);
-    
+
     /* Premium Gradients — blue → teal → green */
     --gradient-primary: linear-gradient(135deg, hsl(211 92% 56%), hsl(158 80% 44%));
     --gradient-card: linear-gradient(145deg, hsl(214 40% 11% / 0.9), hsl(215 44% 6% / 0.5));
@@ -339,9 +334,9 @@ All colors MUST be HSL.
     --gradient-ring: conic-gradient(from 0deg, hsl(211 92% 56%), hsl(158 80% 44%), hsl(211 92% 56%));
     --gradient-glass: linear-gradient(145deg, hsl(0 0% 100% / 0.07), hsl(0 0% 100% / 0.015));
     --gradient-premium: linear-gradient(135deg, hsl(41 88% 60%), hsl(38 92% 52%));
-    
+
     --card-blur: 24px;
-    
+
     --sidebar-background: 222 44% 4%;
     --sidebar-foreground: 220 30% 90%;
     --sidebar-primary: 186 100% 50%;
@@ -360,7 +355,12 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family:
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
     font-weight: 400;
     letter-spacing: -0.01em;
     -webkit-tap-highlight-color: transparent;
@@ -368,8 +368,10 @@ All colors MUST be HSL.
     user-select: none;
     background: hsl(var(--background));
     background-attachment: fixed;
-    transition: background-color 0.3s ease, color 0.3s ease;
-    
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+
     /* Mobile APK Performance Optimizations */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -380,22 +382,22 @@ All colors MUST be HSL.
 
   /* Ultra Premium Web3 Galaxy Background - dark mode only */
   .dark body::before {
-    content: '';
+    content: "";
     position: fixed;
     inset: 0;
     z-index: -3;
-    background: 
-      linear-gradient(165deg, 
-        hsl(215 54% 5%) 0%, 
-        hsl(212 46% 7%) 30%, 
-        hsl(160 38% 6%) 60%, 
-        hsl(215 54% 5%) 100%
-      );
+    background: linear-gradient(
+      165deg,
+      hsl(215 54% 5%) 0%,
+      hsl(212 46% 7%) 30%,
+      hsl(160 38% 6%) 60%,
+      hsl(215 54% 5%) 100%
+    );
     pointer-events: none;
   }
 
   .dark body::after {
-    content: '';
+    content: "";
     position: fixed;
     inset: 0;
     z-index: -2;
@@ -403,15 +405,14 @@ All colors MUST be HSL.
       /* Blue light source - top left */
       radial-gradient(ellipse 720px 520px at 12% 12%, hsl(211 92% 56% / 0.07), transparent 70%),
       /* Emerald green depth - bottom right */
-      radial-gradient(ellipse 620px 620px at 88% 82%, hsl(158 80% 44% / 0.06), transparent 72%),
+        radial-gradient(ellipse 620px 620px at 88% 82%, hsl(158 80% 44% / 0.06), transparent 72%),
       /* Soft teal mid accent */
-      radial-gradient(ellipse 420px 320px at 70% 30%, hsl(189 88% 50% / 0.04), transparent 65%),
+        radial-gradient(ellipse 420px 320px at 70% 30%, hsl(189 88% 50% / 0.04), transparent 65%),
       /* Deep center vignette for focus */
-      radial-gradient(ellipse 120% 100% at 50% 50%, transparent 38%, hsl(215 60% 1% / 0.45) 100%);
+        radial-gradient(ellipse 120% 100% at 50% 50%, transparent 38%, hsl(215 60% 1% / 0.45) 100%);
     animation: galaxy-drift-ultra 28s ease-in-out infinite alternate;
     pointer-events: none;
   }
-
 
   @keyframes galaxy-drift-ultra {
     0% {
@@ -433,16 +434,11 @@ All colors MUST be HSL.
 
   /* Premium Fintech ambient background - light mode: applied directly to #root */
   .light #root {
-    background: 
+    background:
       radial-gradient(ellipse 500px 500px at 10% 10%, hsl(220 100% 60% / 0.1), transparent 70%),
       radial-gradient(ellipse 400px 400px at 90% 80%, hsl(260 80% 65% / 0.08), transparent 70%),
       radial-gradient(ellipse 300px 300px at 50% 50%, hsl(220 90% 55% / 0.04), transparent 70%),
-      linear-gradient(165deg, 
-        hsl(225 30% 97%) 0%, 
-        hsl(220 50% 95%) 30%, 
-        hsl(245 35% 95%) 60%, 
-        hsl(225 40% 96%) 100%
-      ) !important;
+      linear-gradient(165deg, hsl(225 30% 97%) 0%, hsl(220 50% 95%) 30%, hsl(245 35% 95%) 60%, hsl(225 40% 96%) 100%) !important;
     background-attachment: fixed !important;
   }
 
@@ -464,7 +460,7 @@ All colors MUST be HSL.
     -webkit-backdrop-filter: blur(24px);
     border: 1px solid rgba(0, 80, 200, 0.08);
     border-radius: 24px;
-    box-shadow: 
+    box-shadow:
       0 2px 8px rgba(0, 0, 0, 0.03),
       0 12px 40px rgba(0, 80, 200, 0.06),
       inset 0 1px 0 rgba(255, 255, 255, 1),
@@ -473,7 +469,7 @@ All colors MUST be HSL.
   }
 
   .light .glass-card::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: 24px;
@@ -483,7 +479,7 @@ All colors MUST be HSL.
   }
 
   .light .glass-card:hover {
-    box-shadow: 
+    box-shadow:
       0 4px 12px rgba(0, 0, 0, 0.04),
       0 16px 48px rgba(0, 80, 200, 0.08),
       inset 0 1px 0 rgba(255, 255, 255, 1),
@@ -496,7 +492,7 @@ All colors MUST be HSL.
     background: rgba(255, 255, 255, 0.72) !important;
     backdrop-filter: blur(28px);
     -webkit-backdrop-filter: blur(28px);
-    box-shadow: 
+    box-shadow:
       0 -4px 24px rgba(0, 80, 200, 0.06),
       inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
@@ -505,49 +501,26 @@ All colors MUST be HSL.
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
   }
-  
+
   /* Hardware acceleration for common elements */
-  button, a, [role="button"] {
+  button,
+  a,
+  [role="button"] {
     transform: translateZ(0);
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
 
-  /* Force mobile layout on all devices */
+  /* #root — Full-width layout (admin + user pages both need desktop support) */
   #root {
-    @apply min-h-screen;
-    max-width: 430px; /* iPhone Pro Max width */
-    width: 100%;
-    margin: 0 auto;
-    overflow-x: hidden;
+    @apply min-h-screen w-full;
     position: relative;
     background: hsl(var(--background));
-    
+
     /* Performance optimizations */
     transform: translateZ(0);
     will-change: transform;
     -webkit-transform: translateZ(0);
-  }
-  
-  /* Mobile container with shadow on larger screens */
-  @media (min-width: 431px) {
-    #root {
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
-      border-left: 1px solid hsl(var(--border));
-      border-right: 1px solid hsl(var(--border));
-    }
-    
-    /* Add mobile frame background on larger screens */
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: hsl(var(--background));
-      z-index: -1;
-    }
   }
 
   /* Android style scrollbars */
@@ -580,7 +553,9 @@ All colors MUST be HSL.
     border-radius: 50%;
     background: var(--gradient-neon);
     transform: translate(-50%, -50%);
-    transition: width var(--duration-normal), height var(--duration-normal);
+    transition:
+      width var(--duration-normal),
+      height var(--duration-normal);
     opacity: 0.2;
     pointer-events: none;
   }
@@ -593,8 +568,7 @@ All colors MUST be HSL.
   /* Premium Crypto Exchange Glassmorphism */
   .glass-card {
     background:
-      linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
-      hsl(var(--card) / 0.55);
+      linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)), hsl(var(--card) / 0.55);
     backdrop-filter: blur(24px) saturate(1.3);
     -webkit-backdrop-filter: blur(24px) saturate(1.3);
     border: 1px solid hsl(0 0% 100% / 0.07);
@@ -611,7 +585,7 @@ All colors MUST be HSL.
 
   /* Top hairline highlight overlay */
   .glass-card::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
@@ -630,7 +604,6 @@ All colors MUST be HSL.
       0 0 28px hsl(var(--accent) / 0.08);
   }
 
-
   .glow-primary {
     box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
   }
@@ -646,8 +619,14 @@ All colors MUST be HSL.
 
   /* Counter animations */
   @keyframes countUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .animate-count-up {
@@ -656,8 +635,13 @@ All colors MUST be HSL.
 
   /* Subtle bounce for status indicators */
   @keyframes bounceSubtle {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-2px); }
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-2px);
+    }
   }
 
   .animate-bounce-subtle {
@@ -666,8 +650,13 @@ All colors MUST be HSL.
 
   /* Pulse slow for glows */
   @keyframes pulseSlow {
-    0%, 100% { opacity: 0.2; }
-    50% { opacity: 0.3; }
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 0.3;
+    }
   }
 
   .animate-pulse-slow {
@@ -676,8 +665,12 @@ All colors MUST be HSL.
 
   /* Shimmer effect for loading states */
   @keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
   }
 
   .animate-shimmer {
@@ -708,7 +701,7 @@ All colors MUST be HSL.
   }
 
   .fab::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: -2px;
     border-radius: var(--radius-fab);
@@ -724,18 +717,36 @@ All colors MUST be HSL.
 
   /* Slide fade animations */
   @keyframes slideInFromRight {
-    from { opacity: 0; transform: translateX(100%); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
 
   @keyframes slideInFromLeft {
-    from { opacity: 0; transform: translateX(-100%); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
 
   @keyframes fadeInScale {
-    from { opacity: 0; transform: scale(0.9); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 
   .animate-slide-in-right {
@@ -751,41 +762,61 @@ All colors MUST be HSL.
   }
 
   /* Badge Metallic Effects */
-  @keyframes shimmer {
-    0% { background-position: -200% center; }
-    100% { background-position: 200% center; }
-  }
-
   @keyframes sparkle {
-    0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
-    50% { opacity: 1; transform: scale(1) rotate(180deg); }
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(0) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1) rotate(180deg);
+    }
   }
 
   @keyframes aurora {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
   }
 
   /* Card glow utilities for Tradable/Locked cards */
   .card-glow-success {
-    box-shadow: 0 4px 24px hsl(var(--success) / 0.12), var(--shadow-card);
+    box-shadow:
+      0 4px 24px hsl(var(--success) / 0.12),
+      var(--shadow-card);
   }
   .card-glow-primary {
-    box-shadow: 0 4px 24px hsl(var(--accent) / 0.12), var(--shadow-card);
+    box-shadow:
+      0 4px 24px hsl(var(--accent) / 0.12),
+      var(--shadow-card);
   }
   .card-glow-premium {
-    box-shadow: 0 4px 28px hsl(var(--premium) / 0.16), var(--shadow-card);
+    box-shadow:
+      0 4px 28px hsl(var(--premium) / 0.16),
+      var(--shadow-card);
     border-color: hsl(var(--premium) / 0.22) !important;
   }
   .card-glow-danger {
-    box-shadow: 0 4px 24px hsl(var(--danger) / 0.12), var(--shadow-card);
+    box-shadow:
+      0 4px 24px hsl(var(--danger) / 0.12),
+      var(--shadow-card);
   }
   .light .card-glow-success {
-    box-shadow: 0 4px 24px hsl(152 64% 42% / 0.12), var(--shadow-card);
+    box-shadow:
+      0 4px 24px hsl(152 64% 42% / 0.12),
+      var(--shadow-card);
   }
   .light .card-glow-primary {
-    box-shadow: 0 4px 24px hsl(220 100% 50% / 0.10), var(--shadow-card);
+    box-shadow:
+      0 4px 24px hsl(220 100% 50% / 0.1),
+      var(--shadow-card);
   }
 
   /* Premium soft loading skeleton */
@@ -796,7 +827,7 @@ All colors MUST be HSL.
     border-radius: 12px;
   }
   .skeleton-premium::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.06), transparent);
@@ -804,7 +835,9 @@ All colors MUST be HSL.
     animation: skeletonSweep 1.6s ease-in-out infinite;
   }
   @keyframes skeletonSweep {
-    100% { transform: translateX(100%); }
+    100% {
+      transform: translateX(100%);
+    }
   }
 
   /* Theme-aware balance gradient text */
@@ -845,14 +878,14 @@ All colors MUST be HSL.
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Mobile container utilities for consistent 430px layout */
+  /* Mobile container utilities — opt-in only (pages that want phone-style layout) */
   .mobile-container {
     max-width: 430px;
     width: 100%;
     margin: 0 auto;
     position: relative;
   }
-  
+
   .mobile-fixed {
     position: fixed;
     max-width: 430px;
@@ -860,7 +893,7 @@ All colors MUST be HSL.
     transform: translateX(-50%);
     width: 100%;
   }
-  
+
   .mobile-sticky {
     position: sticky;
     max-width: 430px;
@@ -916,57 +949,106 @@ All colors MUST be HSL.
 
   /* Grid system animations */
   @keyframes scroll {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
   }
 
   @keyframes fillProgress {
-    0% { clip-path: polygon(50% 50%, 50% 0%, 50% 0%, 50% 50%); }
-    25% { clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 50% 50%); }
-    50% { clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 50% 50%); }
-    75% { clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 50% 100%, 50% 50%); }
-    100% { clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%, 0% 0%, 50% 50%); }
+    0% {
+      clip-path: polygon(50% 50%, 50% 0%, 50% 0%, 50% 50%);
+    }
+    25% {
+      clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 50% 50%);
+    }
+    50% {
+      clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 50% 50%);
+    }
+    75% {
+      clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 50% 100%, 50% 50%);
+    }
+    100% {
+      clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%, 0% 0%, 50% 50%);
+    }
   }
 
   /* Breathing animation for LogoDockButton */
   @keyframes breathing {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.05); opacity: 0.9; }
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
   }
 
   /* Breathing glow for header logo - CSS-only, no React re-renders */
   @keyframes breathing-glow {
-    0%, 100% { filter: brightness(1.1) drop-shadow(0 0 4px hsl(var(--primary) / 0.02)); }
-    50% { filter: brightness(1.1) drop-shadow(0 0 8px hsl(var(--primary) / 0.04)); }
+    0%,
+    100% {
+      filter: brightness(1.1) drop-shadow(0 0 4px hsl(var(--primary) / 0.02));
+    }
+    50% {
+      filter: brightness(1.1) drop-shadow(0 0 8px hsl(var(--primary) / 0.04));
+    }
   }
 
   /* Rim-light sweep animation for ProgramTile */
   @keyframes rimLight {
-    0% { opacity: 0; transform: scale(0.95); }
-    50% { opacity: 0.6; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.05); }
+    0% {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.05);
+    }
   }
 
   /* Sweep animation for ProgramTileUltra press effect */
   @keyframes sweep {
-    0% { 
-      background-position: -200% 0; 
+    0% {
+      background-position: -200% 0;
       opacity: 0;
     }
     50% {
       opacity: 1;
     }
-    100% { 
-      background-position: 200% 0; 
+    100% {
+      background-position: 200% 0;
       opacity: 0;
     }
   }
 
   /* Shake animation for error states */
   @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
-    20%, 40%, 60%, 80% { transform: translateX(2px); }
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+      transform: translateX(-2px);
+    }
+    20%,
+    40%,
+    60%,
+    80% {
+      transform: translateX(2px);
+    }
   }
 
   .animate-shake {
@@ -993,7 +1075,8 @@ All colors MUST be HSL.
   }
 
   @keyframes gradient-shift {
-    0%, 100% {
+    0%,
+    100% {
       background-position: 0% 50%;
     }
     50% {
@@ -1071,12 +1154,12 @@ All colors MUST be HSL.
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  
+
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  
+
   /* Ultra Premium floating bottom navigation */
   .bottom-bar-blur {
     background: hsl(228 45% 7% / 0.65);
@@ -1085,7 +1168,7 @@ All colors MUST be HSL.
     transform: translateZ(0);
     will-change: transform;
     border-top: 1px solid rgba(0, 212, 255, 0.08);
-    box-shadow: 
+    box-shadow:
       0 -8px 32px rgba(0, 0, 0, 0.4),
       0 -2px 8px rgba(0, 229, 255, 0.04),
       inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -1094,19 +1177,19 @@ All colors MUST be HSL.
   .dark .bottom-bar-blur {
     background: hsl(228 45% 7% / 0.7);
   }
-  
+
   /* Page transition optimization */
   main {
     transform: translateZ(0);
     will-change: scroll-position;
   }
-  
+
   /* Touch feedback optimization */
   button:active,
   [role="button"]:active {
     transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  
+
   /* Prevent text selection during scroll */
   .prevent-select {
     -webkit-user-select: none;
