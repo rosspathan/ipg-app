@@ -75,7 +75,6 @@ const estimateSlippage = (
   return { avgPrice, slippagePct, levelsConsumed: levels, fillable: filled };
 };
 
-/* ─── Compact Stepper Input for mobile split ─── */
 const StepperInput: React.FC<{
   label: string;
   value: string;
@@ -233,6 +232,8 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
   const [amount, setAmount] = useState("");
   const [activePercent, setActivePercent] = useState<number | null>(null);
   const [sliderValue, setSliderValue] = useState(0);
+  const [tpSl, setTpSl] = useState(false);
+  const [iceberg, setIceberg] = useState(false);
 
   useEffect(() => {
     if (selectedPrice != null && selectedPrice > 0) {
@@ -335,6 +336,9 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
     return v.toFixed(6);
   };
 
+  const checkCls =
+    "appearance-none w-4 h-4 rounded border border-[#334155] bg-[#060D18] checked:bg-[#00E676] checked:border-[#00E676] cursor-pointer transition-colors";
+
   return (
     <div className={cn("flex flex-col h-full", gap)}>
       {/* ── Buy / Sell Toggle ── */}
@@ -435,7 +439,7 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
         compact={compact}
       />
 
-      {/* ── Range Slider (NOW SHOWS IN COMPACT MODE) ── */}
+      {/* ── Range Slider ── */}
       <div className="px-1 relative">
         <input
           type="range"
@@ -504,19 +508,18 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
         </span>
       </div>
 
-      {/* ── TP/SL + Iceberg Checkboxes (NEW) ── */}
-      <div className="flex items-center gap-3 px-0.5">
-        <label className="flex items-center gap-1.5 cursor-pointer">
-          <input
-            type="checkbox"
-            className="w-3.5 h-3.5 rounded border-[hsl(230,20%,20%)] bg-[#060D18] text-[#00E676] focus:ring-0"
-          />
+      {/* ── TP/SL + Iceberg Checkboxes (FIXED: dark, no white square) ── */}
+      <div className="flex items-center gap-4 px-0.5">
+        <label className="flex items-center gap-1.5 cursor-pointer select-none">
+          <input type="checkbox" checked={tpSl} onChange={(e) => setTpSl(e.target.checked)} className={checkCls} />
           <span className="text-[11px] text-[#94A3B8] font-semibold">TP/SL</span>
         </label>
-        <label className="flex items-center gap-1.5 cursor-pointer">
+        <label className="flex items-center gap-1.5 cursor-pointer select-none">
           <input
             type="checkbox"
-            className="w-3.5 h-3.5 rounded border-[hsl(230,20%,20%)] bg-[#060D18] text-[#00E676] focus:ring-0"
+            checked={iceberg}
+            onChange={(e) => setIceberg(e.target.checked)}
+            className={checkCls}
           />
           <span className="text-[11px] text-[#94A3B8] font-semibold">Iceberg</span>
         </label>
