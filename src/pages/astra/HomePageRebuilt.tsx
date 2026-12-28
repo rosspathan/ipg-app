@@ -88,11 +88,11 @@ export function HomePageRebuilt() {
   const { navigate } = useNavigation();
   const [showQuickSwitch, setShowQuickSwitch] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [tab, setTab] = useState<"Hot" | "Gainers" | "Losers" | "New">("Hot"); // ← FIXED: hooks all at top
+  const [tab, setTab] = useState<"Hot" | "Gainers" | "Losers" | "New">("Hot");
 
   const { programs } = useActivePrograms();
   const { data: pairs } = useTradingPairs();
-  const { portfolio } = useWalletBalances(); // ← FIXED: correct return shape
+  const { portfolio } = useWalletBalances();
   const { data: trading } = useTradingBalances();
   const { data, isLoading, refetch } = useHomePageData();
 
@@ -212,6 +212,11 @@ export function HomePageRebuilt() {
                   </button>
                 ))}
               </div>
+
+              {/* ── Ad Banner (pulled from your Carousel/Ads admin) ── */}
+              <div className="mt-4 rounded-2xl overflow-hidden" style={{ border: `1px solid ${C.line}` }}>
+                <ImageCarousel />
+              </div>
             </div>
           </div>
 
@@ -235,11 +240,6 @@ export function HomePageRebuilt() {
                 </span>
               </button>
             ))}
-          </div>
-
-          {/* PROMO (real carousel) */}
-          <div className="px-4">
-            <ImageCarousel />
           </div>
 
           {/* LIVE PRICES */}
