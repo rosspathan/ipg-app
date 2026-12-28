@@ -25,6 +25,8 @@ import { useActivePrograms, getLucideIcon } from "@/hooks/useActivePrograms";
 import { useHomePageData } from "@/hooks/useHomePageData";
 import { HomePageSkeleton } from "@/components/home/HomePageSkeleton";
 import { useTradingPairs } from "@/hooks/useTradingPairs";
+import { useWalletBalances } from "@/hooks/useWalletBalances";
+import { useTradingBalances } from "@/hooks/useTradingBalances";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 
@@ -38,6 +40,8 @@ export function HomePageRebuilt() {
   const [balanceHidden, setBalanceHidden] = useState(false);
   const { programs: allPrograms } = useActivePrograms();
   const { data: tradingPairs } = useTradingPairs();
+  const { data: walletBalances } = useWalletBalances();
+  const { data: tradingBalances } = useTradingBalances();
 
   const { data, isLoading, refetch } = useHomePageData();
 
@@ -59,6 +63,27 @@ export function HomePageRebuilt() {
   const handleRefresh = async () => {
     await refetch();
   };
+
+  // Calculate true total: BSK + On-chain USD + Trading USD
+  const onChainUsd = walletBalances?.total_usd || 0;
+  const tradingUsd = tradingBalances?.reduce((sum: number, b: any) => sum + (b.usd_value || 0), 0) || 0;
+  const bskUsd = (balance.total * BSK_TO_INR) / 83; // Convert INR to USD (approx)
+  const trueTotalUsd = onChainUsd + tradingUsd + bskUsd;
+
+  // Calculate allocation % for dots
+  const allocation = [
+    { symbol: "BSK", percent: (bskUsd / trueTotalUsd) * 100, color: "bg-success" },
+    {
+      symbol: "USDT",
+      percent: ((tradingBalances?.find((b: any) => b.symbol === "USDT")?.usd_value || 0) / trueTotalUsd) * 100,
+      color: "bg-primary",
+    },
+    {
+      symbol: "IPG",
+      percent: ((tradingBalances?.find((b: any) => b.symbol === "IPG")?.usd_value || 0) / trueTotalUsd) * 100,
+      color: "bg-accent",
+    },
+  ].filter((a) => a.percent > 1); // Only show if > 1%
 
   const getActivityTitle = (txType: string, txSubtype: string) => {
     if (txSubtype?.includes("ad_mining")) return "Ad Mining Reward";
@@ -171,7 +196,7 @@ export function HomePageRebuilt() {
                   >
                     {balanceHidden
                       ? "••••••"
-                      : `₹${(balance.total * BSK_TO_INR).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                      : `$${trueTotalUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                   </h1>
                   <button
                     onClick={() => setBalanceHidden(!balanceHidden)}
@@ -188,11 +213,25 @@ export function HomePageRebuilt() {
                 {/* Subtle glow below balance */}
                 <div className="h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
 
+                {/* Allocation dots */}
+                {allocation.length > 0 && (
+                  <div className="flex items-center gap-3 flex-wrap">
+                    {allocation.map((a) => (
+                      <div key={a.symbol} className="flex items-center gap-1.5">
+                        <div className={cn("h-2 w-2 rounded-full", a.color)} />
+                        <span className="text-[11px] font-semibold text-muted-foreground">
+                          {a.symbol} {a.percent.toFixed(0)}%
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {/* Today's change — pill treatment */}
                 <div className="flex items-center gap-2">
                   <div className="h-1.5 w-1.5 rounded-full bg-success shadow-[0_0_6px_hsl(var(--success)/0.5)]" />
                   <span className="text-[12px] font-semibold tabular-nums text-success px-2 py-0.5 rounded-full bg-success/8 border border-success/15">
-                    {balanceHidden ? "••••" : `+₹${(balance.todayEarned * BSK_TO_INR).toFixed(2)} Today`}
+                    {balanceHidden ? "••••" : `+$${(balance.todayEarned / 83).toFixed(2)} Today`}
                   </span>
                 </div>
               </div>
