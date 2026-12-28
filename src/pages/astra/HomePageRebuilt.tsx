@@ -48,7 +48,6 @@ const C = {
   violet: "#a78bfa",
 };
 
-/* humanize raw db keys for non-technical users */
 const HUMAN: Record<string, string> = {
   global_sunset_unlock: "BSK Unlocked",
   initial_sync: "Account Synced",
@@ -64,7 +63,6 @@ const humanize = (s: string) => {
   return (s || "Transaction").replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
 };
 
-/* real asset-mix area curve (NOT a fake time series) */
 function MixCurve({ weights }: { weights: number[] }) {
   const w = weights.length ? weights : [1];
   const n = w.length,
@@ -90,18 +88,20 @@ export function HomePageRebuilt() {
   const { navigate } = useNavigation();
   const [showQuickSwitch, setShowQuickSwitch] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [tab, setTab] = useState<"Hot" | "Gainers" | "Losers" | "New">("Hot"); // ← FIXED: hooks all at top
+
   const { programs } = useActivePrograms();
   const { data: pairs } = useTradingPairs();
-  const { data: wallet } = useWalletBalances();
+  const { portfolio } = useWalletBalances(); // ← FIXED: correct return shape
   const { data: trading } = useTradingBalances();
   const { data, isLoading, refetch } = useHomePageData();
 
   if (isLoading) return <HomePageSkeleton />;
 
   const bal = data?.balance || { withdrawable: 0, total: 0, earnedWithdrawable: 0, todayEarned: 0 };
-  const onChain = wallet?.total_usd || 0;
+  const onChain = portfolio?.total_usd || 0;
   const trad = (trading || []).reduce((s: number, b: any) => s + (b.usd_value ?? b.balance_usd ?? 0), 0);
-  const bskUsd = bal.total; // home data already USD-ish; keep simple
+  const bskUsd = bal.total;
   const total = onChain + trad + bskUsd;
   const today = bal.todayEarned;
 
@@ -132,7 +132,6 @@ export function HomePageRebuilt() {
   }));
 
   const tabs = ["Hot", "Gainers", "Losers", "New"] as const;
-  const [tab, setTab] = useState<(typeof tabs)[number]>("Hot");
   const sorted = [...(pairs || [])]
     .sort((a, b) => {
       if (tab === "Gainers") return b.change24h - a.change24h;
@@ -436,26 +435,15 @@ export function HomePageRebuilt() {
       <QuickSwitch
         isOpen={showQuickSwitch}
         onClose={() => setShowQuickSwitch(false)}
-        onAction={(a) =>
-          (
-            ({
-              deposit: "/app/wallet/deposit",
-              convert: "/app/swap",
-              trade: "/app/trade",
-              programs: "/app/programs",
-            }) as any
-          )[a] &&
-          navigate(
-            (
-              {
-                deposit: "/app/wallet/deposit",
-                convert: "/app/swap",
-                trade: "/app/trade",
-                programs: "/app/programs",
-              } as any
-            )[a],
-          )
-        }
+        onAction={(a) => {
+          const r: any = {
+            deposit: "/app/wallet/deposit",
+            convert: "/app/swap",
+            trade: "/app/trade",
+            programs: "/app/programs",
+          };
+          if (r[a]) navigate(r[a]);
+        }}
       />
     </div>
   );
