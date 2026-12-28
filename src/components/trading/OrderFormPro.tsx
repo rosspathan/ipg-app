@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { Loader2, AlertTriangle } from "lucide-react";
+import { Loader2, AlertTriangle, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -204,6 +204,28 @@ const StepperInput: React.FC<{
   );
 };
 
+/* ─── Custom dark checkbox (replaces ugly native white square) ─── */
+const DarkCheckbox: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string }> = ({
+  checked,
+  onChange,
+  label,
+}) => (
+  <label className="flex items-center gap-1.5 cursor-pointer select-none group">
+    <div className="relative">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
+      <div
+        className={cn(
+          "w-3.5 h-3.5 rounded border flex items-center justify-center transition-all",
+          checked ? "bg-[#00E676] border-[#00E676]" : "bg-[#060D18] border-[#475569] group-hover:border-[#64748b]",
+        )}
+      >
+        {checked && <Check className="h-2.5 w-2.5 text-[#020617] stroke-[3]" />}
+      </div>
+    </div>
+    <span className="text-[11px] text-[#94A3B8] font-semibold">{label}</span>
+  </label>
+);
+
 export const OrderFormPro: React.FC<OrderFormProProps> = ({
   baseCurrency,
   quoteCurrency,
@@ -335,9 +357,6 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
     if (v >= 1) return v.toFixed(4);
     return v.toFixed(6);
   };
-
-  const checkCls =
-    "appearance-none w-4 h-4 rounded border border-[#334155] bg-[#060D18] checked:bg-[#00E676] checked:border-[#00E676] cursor-pointer transition-colors";
 
   return (
     <div className={cn("flex flex-col h-full", gap)}>
@@ -508,21 +527,10 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
         </span>
       </div>
 
-      {/* ── TP/SL + Iceberg Checkboxes (FIXED: dark, no white square) ── */}
+      {/* ── TP/SL + Iceberg Checkboxes (CUSTOM DARK) ── */}
       <div className="flex items-center gap-4 px-0.5">
-        <label className="flex items-center gap-1.5 cursor-pointer select-none">
-          <input type="checkbox" checked={tpSl} onChange={(e) => setTpSl(e.target.checked)} className={checkCls} />
-          <span className="text-[11px] text-[#94A3B8] font-semibold">TP/SL</span>
-        </label>
-        <label className="flex items-center gap-1.5 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={iceberg}
-            onChange={(e) => setIceberg(e.target.checked)}
-            className={checkCls}
-          />
-          <span className="text-[11px] text-[#94A3B8] font-semibold">Iceberg</span>
-        </label>
+        <DarkCheckbox checked={tpSl} onChange={setTpSl} label="TP/SL" />
+        <DarkCheckbox checked={iceberg} onChange={setIceberg} label="Iceberg" />
       </div>
 
       {/* Slippage preview */}
