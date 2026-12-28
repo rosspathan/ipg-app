@@ -31,7 +31,12 @@ import { KycLockedBanner } from "@/components/kyc/KycLockedBanner";
 
 export function TradingPairPage() {
   const { session, loading: authLoading, user } = useAuthUser();
-  if (authLoading) return <div className="flex items-center justify-center h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
+  if (authLoading)
+    return (
+      <div className="flex items-center justify-center h-screen bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
   if (!session || !user) return <Navigate to="/auth/login" replace />;
   return <TradingPairPageContent />;
 }
@@ -52,7 +57,7 @@ function TradingPairPageContent() {
   const [pairSearch, setPairSearch] = useState("");
   const [pairPickerOpen, setPairPickerOpen] = useState(false);
   const urlSymbol = params.symbol || "";
-  const symbol = urlSymbol.replace('-', '/');
+  const symbol = urlSymbol.replace("-", "/");
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
   const { orders, cancelOrder } = useUserOrders(symbol);
   const { orders: allOpenOrders, cancelOrder: cancelAnyOrder } = useAllOpenOrders();
@@ -60,11 +65,13 @@ function TradingPairPageContent() {
   useRealtimeTradingBalances();
   const { data: recentTrades = [] } = useRecentTrades(symbol, 10);
 
-  // Mobile panel state removed - both form and book always visible
-
   const {
-    orderBook: wsOrderBook, trades: internalTrades, isConnected: wsConnected,
-    subscribeToSymbol, unsubscribeFromSymbol, subscribeToUserUpdates
+    orderBook: wsOrderBook,
+    trades: internalTrades,
+    isConnected: wsConnected,
+    subscribeToSymbol,
+    unsubscribeFromSymbol,
+    subscribeToUserUpdates,
   } = useTradingWebSocket();
 
   const subscribe = useMarketStore((state) => state.subscribe);
@@ -75,7 +82,7 @@ function TradingPairPageContent() {
   const pair = pairs?.find((p) => p.symbol === symbol);
 
   const [isFavorite, setIsFavorite] = useState(() => {
-    const favs = JSON.parse(localStorage.getItem('favorite-pairs') || '[]');
+    const favs = JSON.parse(localStorage.getItem("favorite-pairs") || "[]");
     return favs.includes(urlSymbol);
   });
 
@@ -84,12 +91,16 @@ function TradingPairPageContent() {
       subscribeToSymbol(symbol);
       if (user?.id) subscribeToUserUpdates(user.id);
     }
-    return () => { if (symbol) unsubscribeFromSymbol(symbol); };
+    return () => {
+      if (symbol) unsubscribeFromSymbol(symbol);
+    };
   }, [symbol, wsConnected, user?.id]);
 
   useEffect(() => {
     if (symbol) subscribe(symbol);
-    return () => { if (symbol) unsubscribe(symbol); };
+    return () => {
+      if (symbol) unsubscribe(symbol);
+    };
   }, [symbol, subscribe, unsubscribe]);
 
   useEffect(() => {
@@ -99,19 +110,26 @@ function TradingPairPageContent() {
     }
   }, [pair, pairs]);
 
-  const filteredPairs = pairs?.filter(p => p.symbol.toLowerCase().includes(pairSearch.toLowerCase())).slice(0, 20) || [];
-  const popularSymbols = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT', 'XRP/USDT'];
+  const filteredPairs =
+    pairs?.filter((p) => p.symbol.toLowerCase().includes(pairSearch.toLowerCase())).slice(0, 20) || [];
+  const popularSymbols = ["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT"];
   const sortedPairs = [...filteredPairs].sort((a, b) => {
-    const aP = popularSymbols.indexOf(a.symbol), bP = popularSymbols.indexOf(b.symbol);
+    const aP = popularSymbols.indexOf(a.symbol),
+      bP = popularSymbols.indexOf(b.symbol);
     if (aP !== -1 && bP !== -1) return aP - bP;
-    if (aP !== -1) return -1; if (bP !== -1) return 1;
+    if (aP !== -1) return -1;
+    if (bP !== -1) return 1;
     return b.volume24h - a.volume24h;
   });
 
-  const normalizeBook = useCallback((entries: any[]) => (entries || []).map((e: any) => ({
-    price: typeof e === 'object' && 'price' in e ? e.price : e[0],
-    quantity: typeof e === 'object' ? (e.quantity ?? e.remaining_amount ?? e[1]) : e[1],
-  })), []);
+  const normalizeBook = useCallback(
+    (entries: any[]) =>
+      (entries || []).map((e: any) => ({
+        price: typeof e === "object" && "price" in e ? e.price : e[0],
+        quantity: typeof e === "object" ? (e.quantity ?? e.remaining_amount ?? e[1]) : e[1],
+      })),
+    [],
+  );
 
   const { floorPrice: ipgFloorPrice } = useIpgPriceFloor();
   const activeFloor = isIpgFloorSymbol(symbol) ? ipgFloorPrice : 0;
@@ -119,10 +137,14 @@ function TradingPairPageContent() {
   const bookAsks = useMemo(() => normalizeBook(orderBook?.asks?.slice(0, 30)), [orderBook?.asks, normalizeBook]);
   const bookBids = useMemo(() => normalizeBook(orderBook?.bids?.slice(0, 30)), [orderBook?.bids, normalizeBook]);
 
-  if (!pair) return <div className="flex items-center justify-center h-screen bg-background text-muted-foreground text-sm">Loading…</div>;
+  if (!pair)
+    return (
+      <div className="flex items-center justify-center h-screen bg-background text-muted-foreground text-sm">
+        Loading…
+      </div>
+    );
 
   const rawLastTradePrice = recentTrades.length > 0 ? recentTrades[0].price : pair.price;
-  // IPG PRICE FLOOR: never show a last price below the admin floor
   const lastTradePrice = activeFloor > 0 ? Math.max(rawLastTradePrice, activeFloor) : rawLastTradePrice;
 
   const quoteBalanceData = bep20Balances?.find((b) => b.symbol === pair.quoteAsset);
@@ -130,18 +152,28 @@ function TradingPairPageContent() {
   const quoteBalance = { available: quoteBalanceData?.appAvailable ?? 0, locked: quoteBalanceData?.appLocked ?? 0 };
   const baseBalance = { available: baseBalanceData?.appAvailable ?? 0, locked: baseBalanceData?.appLocked ?? 0 };
 
-  const bestBidPrice = bookBids[0]?.price || 0;
-  const bestAskPrice = bookAsks[0]?.price || 0;
+  // FIXED: best bid = highest bid price, best ask = lowest ask price (was using array[0])
+  const bestBidPrice = bookBids.length ? Math.max(...bookBids.map((b) => b.price)) : 0;
+  const bestAskPrice = bookAsks.length ? Math.min(...bookAsks.map((a) => a.price)) : 0;
 
   const handlePriceClick = (price: number) => {
     setSelectedPrice(price);
   };
 
-  const handlePlaceOrder = async (params: { side: 'buy' | 'sell'; type: 'market' | 'limit'; price?: number; quantity: number }) => {
+  const handlePlaceOrder = async (p: {
+    side: "buy" | "sell";
+    type: "market" | "limit";
+    price?: number;
+    quantity: number;
+  }) => {
     try {
       const result = await placeOrder({
-        symbol: pair.symbol, side: params.side, type: params.type,
-        quantity: params.quantity, price: params.price, trading_mode: 'internal',
+        symbol: pair.symbol,
+        side: p.side,
+        type: p.type,
+        quantity: p.quantity,
+        price: p.price,
+        trading_mode: "internal",
       });
       if (!result?.success) {
         toast({ title: "Order failed", description: result?.error || "Failed", variant: "destructive" });
@@ -149,31 +181,50 @@ function TradingPairPageContent() {
       }
       const s = result.order?.status;
       const f = result.order?.filled_amount || 0;
-      if (s === 'filled') toast({ title: "Order Filled ✓", description: `${params.quantity} ${pair.baseAsset} filled` });
-      else if (s === 'partially_filled' && f > 0) toast({ title: "Partially Filled", description: `${f}/${params.quantity} filled` });
-      else toast({ title: "Order Placed", description: `${params.side.toUpperCase()} ${params.quantity} ${pair.baseAsset}` });
+      if (s === "filled") toast({ title: "Order Filled ✓", description: `${p.quantity} ${pair.baseAsset} filled` });
+      else if (s === "partially_filled" && f > 0)
+        toast({ title: "Partially Filled", description: `${f}/${p.quantity} filled` });
+      else toast({ title: "Order Placed", description: `${p.side.toUpperCase()} ${p.quantity} ${pair.baseAsset}` });
 
-      ['bep20-balances','wallet-balances','user-balance','user-orders','all-open-orders','internal-order-book',
-       'trade-history','user-trades','trading-balances','user-open-orders','user-order-history','user-trade-fills',
-       'trading-pairs','recent-trades','public-order-book'].forEach(k => queryClient.invalidateQueries({ queryKey: [k] }));
+      [
+        "bep20-balances",
+        "wallet-balances",
+        "user-balance",
+        "user-orders",
+        "all-open-orders",
+        "internal-order-book",
+        "trade-history",
+        "user-trades",
+        "trading-balances",
+        "user-open-orders",
+        "user-order-history",
+        "user-trade-fills",
+        "trading-pairs",
+        "recent-trades",
+        "public-order-book",
+      ].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }));
     } catch (error: any) {
       toast({ title: "Order failed", description: error.message, variant: "destructive" });
     }
   };
 
   const handleCancelOrder = async (orderId: string) => {
-    try { await cancelAnyOrder(orderId); }
-    catch (error: any) { toast({ title: "Cancel failed", description: error.message, variant: "destructive" }); }
+    try {
+      await cancelAnyOrder(orderId);
+    } catch (error: any) {
+      toast({ title: "Cancel failed", description: error.message, variant: "destructive" });
+    }
   };
 
-  const formatPrice = (p: number) => p >= 1 ? p.toFixed(2) : p.toFixed(6);
-  const formatVol = (v: number) => v >= 1e6 ? `${(v/1e6).toFixed(2)}M` : v >= 1e3 ? `${(v/1e3).toFixed(1)}K` : v.toFixed(2);
+  const formatPrice = (p: number) => (p >= 1 ? p.toFixed(2) : p.toFixed(6));
+  const formatVol = (v: number) =>
+    v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : v.toFixed(2);
   const isPositive = pair.change24h >= 0;
 
   const toggleFavorite = () => {
-    const favs = JSON.parse(localStorage.getItem('favorite-pairs') || '[]');
+    const favs = JSON.parse(localStorage.getItem("favorite-pairs") || "[]");
     const nf = isFavorite ? favs.filter((f: string) => f !== urlSymbol) : [...favs, urlSymbol];
-    localStorage.setItem('favorite-pairs', JSON.stringify(nf));
+    localStorage.setItem("favorite-pairs", JSON.stringify(nf));
     setIsFavorite(!isFavorite);
   };
 
@@ -191,14 +242,21 @@ function TradingPairPageContent() {
               <ArrowLeft className="h-5 w-5 text-foreground" />
             </button>
 
-            {/* Pair selector */}
             <div className="relative">
               <button
                 onClick={() => setPairPickerOpen(!pairPickerOpen)}
                 className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg active:bg-[hsl(230,30%,12%)] transition-colors"
               >
-                <span className="text-base font-bold text-[#FFFFFF] tracking-tight">{pair.baseAsset}<span className="text-[#B0B7C3]">/{pair.quoteAsset}</span></span>
-                <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground/40 transition-transform", pairPickerOpen && "rotate-180")} />
+                <span className="text-base font-bold text-[#FFFFFF] tracking-tight">
+                  {pair.baseAsset}
+                  <span className="text-[#B0B7C3]">/{pair.quoteAsset}</span>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 text-muted-foreground/40 transition-transform",
+                    pairPickerOpen && "rotate-180",
+                  )}
+                />
               </button>
 
               {pairPickerOpen && (
@@ -221,20 +279,31 @@ function TradingPairPageContent() {
                       {sortedPairs.map((p) => (
                         <button
                           key={p.symbol}
-                          onClick={() => { navigate(`/app/trade/${p.symbol.replace('/', '-')}`); setPairPickerOpen(false); setPairSearch(""); }}
+                          onClick={() => {
+                            navigate(`/app/trade/${p.symbol.replace("/", "-")}`);
+                            setPairPickerOpen(false);
+                            setPairSearch("");
+                          }}
                           className={cn(
                             "w-full flex items-center justify-between px-3 py-2.5 text-left transition-colors",
-                            p.symbol === pair.symbol ? "bg-accent/5" : "hover:bg-[hsl(230,20%,12%)] active:bg-[hsl(230,20%,15%)]"
+                            p.symbol === pair.symbol
+                              ? "bg-accent/5"
+                              : "hover:bg-[hsl(230,20%,12%)] active:bg-[hsl(230,20%,15%)]",
                           )}
                         >
                           <span className="text-[13px] font-semibold text-[#FFFFFF]">{p.symbol}</span>
                           <div className="flex items-center gap-2">
-                            <span className="text-[12px] font-mono tabular-nums text-muted-foreground">{formatPrice(p.price)}</span>
-                            <span className={cn(
-                              "text-[10px] font-bold px-1.5 py-0.5 rounded",
-                              p.change24h >= 0 ? "text-success bg-success/10" : "text-danger bg-danger/10"
-                            )}>
-                              {p.change24h >= 0 ? "+" : ""}{p.change24h.toFixed(2)}%
+                            <span className="text-[12px] font-mono tabular-nums text-muted-foreground">
+                              {formatPrice(p.price)}
+                            </span>
+                            <span
+                              className={cn(
+                                "text-[10px] font-bold px-1.5 py-0.5 rounded",
+                                p.change24h >= 0 ? "text-success bg-success/10" : "text-danger bg-danger/10",
+                              )}
+                            >
+                              {p.change24h >= 0 ? "+" : ""}
+                              {p.change24h.toFixed(2)}%
                             </span>
                           </div>
                         </button>
@@ -247,27 +316,32 @@ function TradingPairPageContent() {
 
             <div className="flex-1" />
 
-            {/* Price + change */}
             <div className="flex items-baseline gap-1.5 mr-1">
-              <span className={cn("text-lg font-bold font-mono tabular-nums", isPositive ? "text-success" : "text-danger")}>
+              <span
+                className={cn("text-lg font-bold font-mono tabular-nums", isPositive ? "text-success" : "text-danger")}
+              >
                 {formatPrice(lastTradePrice)}
               </span>
-              <span className={cn(
-                "text-[11px] font-bold px-1.5 py-0.5 rounded-md",
-                isPositive ? "text-success bg-success/12" : "text-danger bg-danger/12"
-              )}>
-                {isPositive ? "+" : ""}{pair.change24h.toFixed(2)}%
+              <span
+                className={cn(
+                  "text-[11px] font-bold px-1.5 py-0.5 rounded-md",
+                  isPositive ? "text-success bg-success/12" : "text-danger bg-danger/12",
+                )}
+              >
+                {isPositive ? "+" : ""}
+                {pair.change24h.toFixed(2)}%
               </span>
             </div>
 
-            {/* Actions */}
-            <button onClick={toggleFavorite} className="flex items-center justify-center w-9 h-9 rounded-lg active:bg-[hsl(230,30%,15%)]">
+            <button
+              onClick={toggleFavorite}
+              className="flex items-center justify-center w-9 h-9 rounded-lg active:bg-[hsl(230,30%,15%)]"
+            >
               <Star className={cn("h-4 w-4", isFavorite ? "fill-warning text-warning" : "text-muted-foreground/30")} />
             </button>
             <AdminMarketMakerControls isAdmin={isAdmin} />
           </div>
 
-          {/* ═══ STATS STRIP ═══ */}
           <div className="flex items-center gap-4 px-3 pb-2 overflow-x-auto no-scrollbar">
             {[
               { label: "H", value: formatPrice(pair.high24h || 0) },
@@ -282,13 +356,12 @@ function TradingPairPageContent() {
           </div>
         </header>
 
-        {/* ═══ CHART TOGGLE ═══ */}
         <button
           onClick={() => setChartOpen(!chartOpen)}
           className={cn(
             "flex items-center justify-center gap-2 h-10 text-[13px] font-semibold transition-colors",
             "border-b border-[hsl(230,20%,18%)]/50",
-            chartOpen ? "text-[#FFFFFF] bg-[hsl(186,100%,50%)]/8" : "text-[#94A3B8] active:text-[#C7D2E0]"
+            chartOpen ? "text-[#FFFFFF] bg-[hsl(186,100%,50%)]/8" : "text-[#94A3B8] active:text-[#C7D2E0]",
           )}
         >
           <BarChart2 className="h-4 w-4" />
@@ -301,28 +374,33 @@ function TradingPairPageContent() {
           </div>
         )}
 
-        {/* ═══ IPG PRICE FLOOR NOTICE ═══ */}
         {activeFloor > 0 && (
-          <div className={cn(
-            "rounded-lg border border-warning/35 bg-warning/10 text-warning px-2.5 py-1.5 text-[11px] font-medium",
-            isMobile ? "mx-1 mt-2" : "mx-1.5 mt-2"
-          )}>
-            IPG minimum trade price is set to {activeFloor} {pair.quoteAsset} by the admin. Orders below this price are not allowed.
+          <div
+            className={cn(
+              "rounded-lg border border-warning/35 bg-warning/10 text-warning px-2.5 py-1.5 text-[11px] font-medium",
+              isMobile ? "mx-1 mt-2" : "mx-1.5 mt-2",
+            )}
+          >
+            IPG minimum trade price is set to {activeFloor} {pair.quoteAsset} by the admin. Orders below this price are
+            not allowed.
           </div>
         )}
 
-        {/* ═══ KYC GATE ═══ */}
         <div className={cn(isMobile ? "mx-1 mt-2" : "mx-1.5 mt-2")}>
           <KycLockedBanner action="trade" compact />
         </div>
 
-        {/* ═══ MAIN TRADING MODULE ═══ */}
-        <div className={cn(
-          "mt-1 rounded-2xl bg-[#0B1220] border border-[hsl(230,20%,20%)]/35 shadow-[0_4px_24px_rgba(0,0,0,0.5)]",
-          isMobile ? "mx-1" : "mx-1.5"
-        )}>
+        <div
+          className={cn(
+            "mt-1 rounded-2xl bg-[#0B1220] border border-[hsl(230,20%,20%)]/35 shadow-[0_4px_24px_rgba(0,0,0,0.5)]",
+            isMobile ? "mx-1" : "mx-1.5",
+          )}
+        >
           <div className="flex flex-row" style={{ minHeight: isMobile ? 380 : 460 }}>
-            <div className={cn("flex flex-col min-w-0", isMobile ? "p-1.5" : "p-2.5")} style={{ flex: isMobile ? '0 0 54%' : '0 0 52%' }}>
+            <div
+              className={cn("flex flex-col min-w-0", isMobile ? "p-1.5" : "p-2.5")}
+              style={{ flex: isMobile ? "0 0 54%" : "0 0 52%" }}
+            >
               <OrderFormPro
                 baseCurrency={pair.baseAsset}
                 quoteCurrency={pair.quoteAsset}
@@ -330,7 +408,7 @@ function TradingPairPageContent() {
                 availableQuote={quoteBalance.available}
                 lockedBase={baseBalance.locked}
                 lockedQuote={quoteBalance.locked}
-                currentPrice={pair.price}
+                currentPrice={lastTradePrice}
                 lastTradePrice={lastTradePrice}
                 onPlaceOrder={handlePlaceOrder}
                 bestBid={bestBidPrice}
@@ -342,7 +420,7 @@ function TradingPairPageContent() {
                 compact
               />
             </div>
-            <div className="flex flex-col min-w-0 border-l border-[hsl(230,20%,20%)]/30" style={{ flex: '1 1 0%' }}>
+            <div className="flex flex-col min-w-0 border-l border-[hsl(230,20%,20%)]/30" style={{ flex: "1 1 0%" }}>
               <OrderBookUnified
                 asks={bookAsks}
                 bids={bookBids}
@@ -362,15 +440,16 @@ function TradingPairPageContent() {
 
         <GhostLockWarning />
 
-        {/* ═══ HISTORY TABS ═══ */}
-        <div className={cn(
-          "mt-2 mb-2 rounded-2xl bg-[#0B1220] border border-[hsl(230,20%,20%)]/35 shadow-[0_4px_24px_rgba(0,0,0,0.5)]",
-          isMobile ? "mx-2 pb-4" : "mx-2 pb-[max(env(safe-area-inset-bottom,0px),16px)]"
-        )}>
+        <div
+          className={cn(
+            "mt-2 mb-2 rounded-2xl bg-[#0B1220] border border-[hsl(230,20%,20%)]/35 shadow-[0_4px_24px_rgba(0,0,0,0.5)]",
+            isMobile ? "mx-2 pb-4" : "mx-2 pb-[max(env(safe-area-inset-bottom,0px),16px)]",
+          )}
+        >
           <TradingHistoryTabs
             symbol={urlSymbol}
             onOrderDetails={setSelectedOrderId}
-            onTradeDetails={(id) => console.log('Trade:', id)}
+            onTradeDetails={(id) => console.log("Trade:", id)}
           />
         </div>
       </div>
