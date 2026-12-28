@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Loader2, AlertTriangle } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import { Loader2, AlertTriangle } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface OrderFormProProps {
   baseCurrency: string;
@@ -16,12 +16,7 @@ interface OrderFormProProps {
   lastTradePrice?: number;
   tickSize?: number;
   lotSize?: number;
-  onPlaceOrder: (params: {
-    side: 'buy' | 'sell';
-    type: 'market' | 'limit';
-    price?: number;
-    quantity: number;
-  }) => void;
+  onPlaceOrder: (params: { side: "buy" | "sell"; type: "market" | "limit"; price?: number; quantity: number }) => void;
   isPlacingOrder?: boolean;
   bestBid?: number;
   bestAsk?: number;
@@ -29,22 +24,18 @@ interface OrderFormProProps {
   compact?: boolean;
   asks?: { price: number; quantity: number }[];
   bids?: { price: number; quantity: number }[];
-  /** When false, the order CTA is locked and a KYC banner is shown */
   kycApproved?: boolean;
-  /** Optional friendly KYC banner text (e.g. "KYC pending admin review") */
   kycHeadline?: string;
-  /** Called when user taps "Verify now" in the KYC banner */
   onOpenKyc?: () => void;
-  /** Admin-set minimum tradable price (e.g. IPG floor). 0 = no floor */
   minPrice?: number;
 }
 
-type OrderSide = 'buy' | 'sell';
-type OrderType = 'limit' | 'market';
+type OrderSide = "buy" | "sell";
+type OrderType = "limit" | "market";
 
 const formatNum = (num: number, maxDec = 8): string => {
   const fixed = num.toFixed(maxDec);
-  return fixed.replace(/\.?0+$/, '') || '0';
+  return fixed.replace(/\.?0+$/, "") || "0";
 };
 
 const getSmartStep = (value: number): number => {
@@ -58,15 +49,15 @@ const getSmartStep = (value: number): number => {
 };
 
 const estimateSlippage = (
-  side: 'buy' | 'sell', amount: number,
+  side: "buy" | "sell",
+  amount: number,
   asks: { price: number; quantity: number }[],
   bids: { price: number; quantity: number }[],
-  currentPrice: number
+  currentPrice: number,
 ) => {
   if (amount <= 0 || currentPrice <= 0) return { avgPrice: 0, slippagePct: 0, levelsConsumed: 0, fillable: 0 };
-  const book = side === 'buy'
-    ? [...asks].sort((a, b) => a.price - b.price)
-    : [...bids].sort((a, b) => b.price - a.price);
+  const book =
+    side === "buy" ? [...asks].sort((a, b) => a.price - b.price) : [...bids].sort((a, b) => b.price - a.price);
   let remaining = amount;
   let totalCost = 0;
   let levels = 0;
@@ -95,8 +86,8 @@ const StepperInput: React.FC<{
   placeholder?: string;
   suffix?: string;
   compact?: boolean;
-  tag?: { label: string; value: number; color: 'green' | 'red' };
-}> = ({ label, value, onChange, step, min = 0, max, placeholder = '0.00', suffix, compact, tag }) => {
+  tag?: { label: string; value: number; color: "green" | "red" };
+}> = ({ label, value, onChange, step, min = 0, max, placeholder = "0.00", suffix, compact, tag }) => {
   const numVal = parseFloat(value) || 0;
   const effectiveStep = step ?? getSmartStep(numVal);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -118,15 +109,21 @@ const StepperInput: React.FC<{
   };
 
   const stopLongPress = () => {
-    if (timeoutRef.current) { clearTimeout(timeoutRef.current); timeoutRef.current = null; }
-    if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
   };
 
   useEffect(() => () => stopLongPress(), []);
 
-  const h = compact ? 'h-[40px]' : 'h-[44px]';
-  const btnW = compact ? 'w-[34px]' : 'w-[38px]';
-  const fontSize = compact ? 'text-[14px]' : 'text-[15px]';
+  const h = compact ? "h-[40px]" : "h-[44px]";
+  const btnW = compact ? "w-[34px]" : "w-[38px]";
+  const fontSize = compact ? "text-[14px]" : "text-[15px]";
 
   return (
     <div className="space-y-0.5">
@@ -138,14 +135,21 @@ const StepperInput: React.FC<{
             onClick={() => onChange(formatNum(tag.value))}
             className={cn(
               "text-[10px] font-bold px-2 py-0.5 rounded-md transition-all",
-              tag.color === 'red' ? "text-[#FF4D4F] bg-[#FF4D4F]/10 active:bg-[#FF4D4F]/20" : "text-[#00E676] bg-[#00E676]/10 active:bg-[#00E676]/20"
+              tag.color === "red"
+                ? "text-[#FF4D4F] bg-[#FF4D4F]/10 active:bg-[#FF4D4F]/20"
+                : "text-[#00E676] bg-[#00E676]/10 active:bg-[#00E676]/20",
             )}
           >
             {tag.label}
           </button>
         )}
       </div>
-      <div className={cn("flex items-center bg-[#060D18] border border-[hsl(230,20%,22%)]/50 rounded-lg overflow-hidden focus-within:border-[hsl(186,100%,50%)]/40 transition-all", h)}>
+      <div
+        className={cn(
+          "flex items-center bg-[#060D18] border border-[hsl(230,20%,22%)]/50 rounded-lg overflow-hidden focus-within:border-[hsl(186,100%,50%)]/40 transition-all",
+          h,
+        )}
+      >
         <button
           type="button"
           onMouseDown={() => startLongPress(-1)}
@@ -154,8 +158,13 @@ const StepperInput: React.FC<{
           onTouchStart={() => startLongPress(-1)}
           onTouchEnd={stopLongPress}
           disabled={numVal <= min}
-          className={cn(btnW, "flex-shrink-0 h-full flex items-center justify-center text-[#C7D2E0] text-sm font-bold active:bg-[hsl(230,20%,14%)] active:text-[#FFFFFF] disabled:opacity-20 border-r border-[hsl(230,20%,18%)]/40 select-none touch-manipulation transition-colors")}
-        >−</button>
+          className={cn(
+            btnW,
+            "flex-shrink-0 h-full flex items-center justify-center text-[#C7D2E0] text-sm font-bold active:bg-[hsl(230,20%,14%)] active:text-[#FFFFFF] disabled:opacity-20 border-r border-[hsl(230,20%,18%)]/40 select-none touch-manipulation transition-colors",
+          )}
+        >
+          −
+        </button>
         <div className="flex-1 min-w-0 flex items-center gap-0.5 overflow-hidden">
           <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar">
             <input
@@ -165,11 +174,16 @@ const StepperInput: React.FC<{
               value={value}
               onChange={(e) => onChange(e.target.value)}
               placeholder={placeholder}
-              className={cn("w-full min-w-[30px] bg-transparent text-center px-1.5 font-mono font-bold text-[#FFFFFF] outline-none tabular-nums placeholder:text-[#6B7280]/40", fontSize)}
-              style={{ textOverflow: 'clip' }}
+              className={cn(
+                "w-full min-w-[30px] bg-transparent text-center px-1.5 font-mono font-bold text-[#FFFFFF] outline-none tabular-nums placeholder:text-[#6B7280]/40",
+                fontSize,
+              )}
+              style={{ textOverflow: "clip" }}
             />
           </div>
-          {suffix && <span className="text-[10px] text-[#94A3B8] font-bold flex-shrink-0 pr-1.5 uppercase">{suffix}</span>}
+          {suffix && (
+            <span className="text-[10px] text-[#94A3B8] font-bold flex-shrink-0 pr-1.5 uppercase">{suffix}</span>
+          )}
         </div>
         <button
           type="button"
@@ -179,35 +193,55 @@ const StepperInput: React.FC<{
           onTouchStart={() => startLongPress(1)}
           onTouchEnd={stopLongPress}
           disabled={max !== undefined && numVal >= max}
-          className={cn(btnW, "flex-shrink-0 h-full flex items-center justify-center text-[#C7D2E0] text-sm font-bold active:bg-[hsl(230,20%,14%)] active:text-[#FFFFFF] disabled:opacity-20 border-l border-[hsl(230,20%,18%)]/40 select-none touch-manipulation transition-colors")}
-        >+</button>
+          className={cn(
+            btnW,
+            "flex-shrink-0 h-full flex items-center justify-center text-[#C7D2E0] text-sm font-bold active:bg-[hsl(230,20%,14%)] active:text-[#FFFFFF] disabled:opacity-20 border-l border-[hsl(230,20%,18%)]/40 select-none touch-manipulation transition-colors",
+          )}
+        >
+          +
+        </button>
       </div>
     </div>
   );
 };
 
 export const OrderFormPro: React.FC<OrderFormProProps> = ({
-  baseCurrency, quoteCurrency, availableBase, availableQuote, currentPrice, lastTradePrice,
-  tickSize = 0.00000001, lotSize = 0.0001, onPlaceOrder, isPlacingOrder = false,
-  bestBid = 0, bestAsk = 0, selectedPrice, compact = false, asks = [], bids = [],
-  kycApproved = true, kycHeadline, onOpenKyc,
+  baseCurrency,
+  quoteCurrency,
+  availableBase,
+  availableQuote,
+  currentPrice,
+  lastTradePrice,
+  tickSize = 0.00000001,
+  lotSize = 0.0001,
+  onPlaceOrder,
+  isPlacingOrder = false,
+  bestBid = 0,
+  bestAsk = 0,
+  selectedPrice,
+  compact = false,
+  asks = [],
+  bids = [],
+  kycApproved = true,
+  kycHeadline,
+  onOpenKyc,
   minPrice = 0,
 }) => {
-  const [side, setSide] = useState<OrderSide>('buy');
-  const [orderType, setOrderType] = useState<OrderType>('limit');
+  const [side, setSide] = useState<OrderSide>("buy");
+  const [orderType, setOrderType] = useState<OrderType>("limit");
   const [price, setPrice] = useState(currentPrice >= 1 ? currentPrice.toFixed(2) : currentPrice.toFixed(6));
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState("");
   const [activePercent, setActivePercent] = useState<number | null>(null);
   const [sliderValue, setSliderValue] = useState(0);
 
   useEffect(() => {
     if (selectedPrice != null && selectedPrice > 0) {
       setPrice(selectedPrice >= 1 ? selectedPrice.toFixed(2) : selectedPrice.toFixed(6));
-      if (orderType === 'market') setOrderType('limit');
+      if (orderType === "market") setOrderType("limit");
     }
   }, [selectedPrice]);
 
-  const isBuy = side === 'buy';
+  const isBuy = side === "buy";
   const availableBalance = isBuy ? availableQuote : availableBase;
   const balanceCurrency = isBuy ? quoteCurrency : baseCurrency;
   const numPrice = parseFloat(price) || 0;
@@ -215,22 +249,20 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
   const referencePrice = lastTradePrice || currentPrice;
 
   const total = useMemo(() => {
-    if (orderType === 'market') return numAmount * referencePrice;
+    if (orderType === "market") return numAmount * referencePrice;
     return numAmount * numPrice;
   }, [numAmount, numPrice, referencePrice, orderType]);
 
   const maxBuyAmount = useMemo(() => {
-    const ep = orderType === 'market' ? referencePrice : numPrice;
+    const ep = orderType === "market" ? referencePrice : numPrice;
     if (isBuy && ep > 0) return availableQuote / ep;
     return availableBase;
   }, [isBuy, availableQuote, availableBase, numPrice, referencePrice, orderType]);
 
-  // ── Admin price-floor validation (applies to BUY and SELL) ──
   const floorPrice = minPrice > 0 ? minPrice : 0;
-  const belowFloor =
-    floorPrice > 0 && orderType === 'limit' && numPrice > 0 && numPrice < floorPrice;
+  const belowFloor = floorPrice > 0 && orderType === "limit" && numPrice > 0 && numPrice < floorPrice;
   const marketBlockedByFloor =
-    floorPrice > 0 && orderType === 'market' && referencePrice > 0 && referencePrice < floorPrice;
+    floorPrice > 0 && orderType === "market" && referencePrice > 0 && referencePrice < floorPrice;
   const floorViolation = belowFloor || marketBlockedByFloor;
   const floorMessage = `Trading below the admin-set minimum price (${floorPrice} USDT) is not allowed.`;
 
@@ -238,16 +270,16 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
   const hasInsufficientBalance = numAmount > 0 && requiredAmount > availableBalance;
 
   const slippage = useMemo(() => {
-    if (orderType !== 'market' || numAmount <= 0) return null;
+    if (orderType !== "market" || numAmount <= 0) return null;
     return estimateSlippage(side, numAmount, asks, bids, referencePrice);
   }, [orderType, numAmount, side, asks, bids, referencePrice]);
 
   const handleQuickPercent = (pct: number) => {
     setActivePercent(pct);
     setSliderValue(pct);
-    const ep = orderType === 'market' ? referencePrice : numPrice;
+    const ep = orderType === "market" ? referencePrice : numPrice;
     if (pct === 0) {
-      setAmount('');
+      setAmount("");
       return;
     }
     if (isBuy && ep > 0) {
@@ -260,9 +292,9 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
   const handleSliderChange = (val: number) => {
     setSliderValue(val);
     setActivePercent(val);
-    const ep = orderType === 'market' ? referencePrice : numPrice;
+    const ep = orderType === "market" ? referencePrice : numPrice;
     if (val === 0) {
-      setAmount('');
+      setAmount("");
       return;
     }
     if (isBuy && ep > 0) {
@@ -274,7 +306,9 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
 
   const handleSubmit = () => {
     if (!kycApproved) {
-      toast.error('KYC approval required', { description: kycHeadline || 'Complete document, face and admin mobile verification to start trading.' });
+      toast.error("KYC approval required", {
+        description: kycHeadline || "Complete document, face and admin mobile verification to start trading.",
+      });
       return;
     }
     if (numAmount <= 0) return;
@@ -286,14 +320,14 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
       toast.error(`Insufficient ${balanceCurrency}`);
       return;
     }
-    onPlaceOrder({ side, type: orderType, price: orderType === 'market' ? undefined : numPrice, quantity: numAmount });
-    setAmount('');
+    onPlaceOrder({ side, type: orderType, price: orderType === "market" ? undefined : numPrice, quantity: numAmount });
+    setAmount("");
     setActivePercent(null);
     setSliderValue(0);
   };
 
   const estFee = total * 0.005;
-  const gap = compact ? 'gap-1.5' : 'gap-3';
+  const gap = compact ? "gap-1.5" : "gap-3";
 
   const fmtBalance = (v: number) => {
     if (v >= 1000) return v.toFixed(2);
@@ -306,39 +340,41 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
       {/* ── Buy / Sell Toggle ── */}
       <div className={cn("flex rounded-xl overflow-hidden bg-[#060D18] p-[2px]", compact ? "h-[36px]" : "h-[42px]")}>
         <button
-          onClick={() => setSide('buy')}
+          onClick={() => setSide("buy")}
           className={cn(
             "flex-1 rounded-[10px] font-bold uppercase tracking-wider transition-all duration-200",
             compact ? "text-[13px]" : "text-[13px]",
             isBuy
               ? "bg-[#00E676] text-[#020617] shadow-[0_2px_12px_rgba(0,230,118,0.35)]"
-              : "text-[#94A3B8] hover:text-[#C7D2E0]"
+              : "text-[#94A3B8] hover:text-[#C7D2E0]",
           )}
-        >BUY</button>
+        >
+          BUY
+        </button>
         <button
-          onClick={() => setSide('sell')}
+          onClick={() => setSide("sell")}
           className={cn(
             "flex-1 rounded-[10px] font-bold uppercase tracking-wider transition-all duration-200",
             compact ? "text-[13px]" : "text-[13px]",
             !isBuy
               ? "bg-[#FF4D4F] text-[#FFFFFF] shadow-[0_2px_12px_rgba(255,77,79,0.35)]"
-              : "text-[#94A3B8] hover:text-[#C7D2E0]"
+              : "text-[#94A3B8] hover:text-[#C7D2E0]",
           )}
-        >SELL</button>
+        >
+          SELL
+        </button>
       </div>
 
       {/* ── Order Type Tabs ── */}
       <div className="flex items-center border-b border-[hsl(230,20%,18%)]/50 gap-3 px-0.5">
-        {(['limit', 'market'] as const).map((t) => (
+        {(["limit", "market"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setOrderType(t)}
             className={cn(
               "pb-1.5 font-bold capitalize transition-all relative",
               compact ? "text-[13px]" : "text-[12px]",
-              orderType === t
-                ? "text-[#FFFFFF]"
-                : "text-[#94A3B8] hover:text-[#C7D2E0]"
+              orderType === t ? "text-[#FFFFFF]" : "text-[#94A3B8] hover:text-[#C7D2E0]",
             )}
           >
             {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -350,7 +386,7 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
       </div>
 
       {/* ── Price Input ── */}
-      {orderType !== 'market' && (
+      {orderType !== "market" && (
         <StepperInput
           label={`Price (${quoteCurrency})`}
           value={price}
@@ -359,18 +395,26 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
           min={0}
           suffix=""
           compact={compact}
-          tag={isBuy
-            ? { label: 'BBO', value: bestAsk, color: 'red' }
-            : { label: 'BBO', value: bestBid, color: 'green' }
+          tag={
+            isBuy ? { label: "BBO", value: bestAsk, color: "red" } : { label: "BBO", value: bestBid, color: "green" }
           }
         />
       )}
 
       {/* Market price display */}
-      {orderType === 'market' && (
-        <div className={cn("flex items-center justify-between px-2.5 bg-[#060D18] border border-[hsl(230,20%,22%)]/40 rounded-lg", compact ? "h-[40px]" : "h-[42px]")}>
+      {orderType === "market" && (
+        <div
+          className={cn(
+            "flex items-center justify-between px-2.5 bg-[#060D18] border border-[hsl(230,20%,22%)]/40 rounded-lg",
+            compact ? "h-[40px]" : "h-[42px]",
+          )}
+        >
           <span className="text-[11px] text-[#94A3B8] uppercase tracking-wider font-semibold">Market Price</span>
-          <span className={cn("font-bold font-mono tabular-nums text-[#FFFFFF]", compact ? "text-[14px]" : "text-[14px]")}>{referencePrice >= 1 ? referencePrice.toFixed(2) : referencePrice.toFixed(6)}</span>
+          <span
+            className={cn("font-bold font-mono tabular-nums text-[#FFFFFF]", compact ? "text-[14px]" : "text-[14px]")}
+          >
+            {referencePrice >= 1 ? referencePrice.toFixed(2) : referencePrice.toFixed(6)}
+          </span>
         </div>
       )}
 
@@ -378,7 +422,11 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
       <StepperInput
         label={`Amount (${baseCurrency})`}
         value={amount}
-        onChange={(v) => { setAmount(v); setActivePercent(null); setSliderValue(0); }}
+        onChange={(v) => {
+          setAmount(v);
+          setActivePercent(null);
+          setSliderValue(0);
+        }}
         step={lotSize}
         min={0}
         max={!isBuy ? availableBase : undefined}
@@ -387,38 +435,36 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
         compact={compact}
       />
 
-      {/* ── Range Slider (hidden in compact) ── */}
-      {!compact && (
-        <div className="px-1 relative">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={sliderValue}
-            onChange={(e) => handleSliderChange(parseInt(e.target.value))}
-            className="w-full h-[3px] appearance-none bg-[hsl(230,20%,20%)] rounded-full cursor-pointer
-              [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3
-              [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#C7D2E0]
-              [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#060D18]
-              [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:cursor-pointer
-              [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3
-              [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#C7D2E0]
-              [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#060D18]"
-          />
-          <div className="flex justify-between px-0.5 mt-0.5 pointer-events-none">
-            {[0, 25, 50, 75, 100].map((dot) => (
-              <div
-                key={dot}
-                className={cn(
-                  "w-1.5 h-1.5 rounded-full transition-colors",
-                  sliderValue >= dot ? (isBuy ? "bg-[#00E676]/60" : "bg-[#FF4D4F]/60") : "bg-[hsl(230,20%,25%)]"
-                )}
-              />
-            ))}
-          </div>
+      {/* ── Range Slider (NOW SHOWS IN COMPACT MODE) ── */}
+      <div className="px-1 relative">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={1}
+          value={sliderValue}
+          onChange={(e) => handleSliderChange(parseInt(e.target.value))}
+          className="w-full h-[3px] appearance-none bg-[hsl(230,20%,20%)] rounded-full cursor-pointer
+            [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3
+            [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#C7D2E0]
+            [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#060D18]
+            [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:cursor-pointer
+            [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3
+            [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#C7D2E0]
+            [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#060D18]"
+        />
+        <div className="flex justify-between px-0.5 mt-0.5 pointer-events-none">
+          {[0, 25, 50, 75, 100].map((dot) => (
+            <div
+              key={dot}
+              className={cn(
+                "w-1.5 h-1.5 rounded-full transition-colors",
+                sliderValue >= dot ? (isBuy ? "bg-[#00E676]/60" : "bg-[#FF4D4F]/60") : "bg-[hsl(230,20%,25%)]",
+              )}
+            />
+          ))}
         </div>
-      )}
+      </div>
 
       {/* ── Percentage Chips ── */}
       <div className="grid grid-cols-5 gap-1">
@@ -433,29 +479,65 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
                 ? isBuy
                   ? "bg-[#00E676]/12 text-[#00E676] border-[#00E676]/25"
                   : "bg-[#FF4D4F]/12 text-[#FF4D4F] border-[#FF4D4F]/25"
-                : "bg-[#060D18] text-[#C7D2E0] border-[hsl(230,20%,18%)]/40 active:bg-[hsl(230,20%,16%)]"
+                : "bg-[#060D18] text-[#C7D2E0] border-[hsl(230,20%,18%)]/40 active:bg-[hsl(230,20%,16%)]",
             )}
-          >{pct}%</button>
+          >
+            {pct}%
+          </button>
         ))}
       </div>
 
       {/* ── Total ── */}
-      <div className={cn("flex items-center justify-between px-2.5 bg-[#060D18]/60 border border-[hsl(230,20%,20%)]/30 rounded-lg", compact ? "h-[34px]" : "h-[36px]")}>
-        <span className={cn("text-[#94A3B8] font-semibold", compact ? "text-[12px]" : "text-[11px]")}>Total ({quoteCurrency})</span>
-        <span className={cn("font-mono font-bold text-[#FFFFFF] tabular-nums", compact ? "text-[13px]" : "text-[13px]")}>
-          {total > 0 ? (total >= 1 ? total.toFixed(2) : total.toFixed(4)) : '— —'}
+      <div
+        className={cn(
+          "flex items-center justify-between px-2.5 bg-[#060D18]/60 border border-[hsl(230,20%,20%)]/30 rounded-lg",
+          compact ? "h-[34px]" : "h-[36px]",
+        )}
+      >
+        <span className={cn("text-[#94A3B8] font-semibold", compact ? "text-[12px]" : "text-[11px]")}>
+          Total ({quoteCurrency})
         </span>
+        <span
+          className={cn("font-mono font-bold text-[#FFFFFF] tabular-nums", compact ? "text-[13px]" : "text-[13px]")}
+        >
+          {total > 0 ? (total >= 1 ? total.toFixed(2) : total.toFixed(4)) : "— —"}
+        </span>
+      </div>
+
+      {/* ── TP/SL + Iceberg Checkboxes (NEW) ── */}
+      <div className="flex items-center gap-3 px-0.5">
+        <label className="flex items-center gap-1.5 cursor-pointer">
+          <input
+            type="checkbox"
+            className="w-3.5 h-3.5 rounded border-[hsl(230,20%,20%)] bg-[#060D18] text-[#00E676] focus:ring-0"
+          />
+          <span className="text-[11px] text-[#94A3B8] font-semibold">TP/SL</span>
+        </label>
+        <label className="flex items-center gap-1.5 cursor-pointer">
+          <input
+            type="checkbox"
+            className="w-3.5 h-3.5 rounded border-[hsl(230,20%,20%)] bg-[#060D18] text-[#00E676] focus:ring-0"
+          />
+          <span className="text-[11px] text-[#94A3B8] font-semibold">Iceberg</span>
+        </label>
       </div>
 
       {/* Slippage preview */}
       {slippage && numAmount > 0 && slippage.slippagePct > 0.1 && (
-        <div className={cn(
-          "px-2 py-1.5 rounded-md text-[9px] space-y-0.5 border",
-          slippage.slippagePct > 3 ? "bg-[#FF4D4F]/5 border-[#FF4D4F]/15 text-[#FF4D4F]" :
-          slippage.slippagePct > 0.5 ? "bg-warning/5 border-warning/15 text-warning" :
-          "bg-[hsl(230,30%,8%)]/60 border-[hsl(230,20%,18%)]/20 text-[#94A3B8]"
-        )}>
-          <div className="flex justify-between"><span>Slippage</span><span className="font-mono tabular-nums font-semibold">{slippage.slippagePct.toFixed(2)}%</span></div>
+        <div
+          className={cn(
+            "px-2 py-1.5 rounded-md text-[9px] space-y-0.5 border",
+            slippage.slippagePct > 3
+              ? "bg-[#FF4D4F]/5 border-[#FF4D4F]/15 text-[#FF4D4F]"
+              : slippage.slippagePct > 0.5
+                ? "bg-warning/5 border-warning/15 text-warning"
+                : "bg-[hsl(230,30%,8%)]/60 border-[hsl(230,20%,18%)]/20 text-[#94A3B8]",
+          )}
+        >
+          <div className="flex justify-between">
+            <span>Slippage</span>
+            <span className="font-mono tabular-nums font-semibold">{slippage.slippagePct.toFixed(2)}%</span>
+          </div>
           {slippage.fillable < numAmount && (
             <div className="flex items-center gap-1 text-[#FF4D4F]">
               <AlertTriangle className="h-2.5 w-2.5" />
@@ -469,12 +551,17 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
       <div className={cn("flex flex-col gap-1 px-0.5", compact ? "text-[12px]" : "text-[11px]")}>
         <div className="flex justify-between">
           <span className="text-[#94A3B8] font-medium">Available</span>
-          <span className={cn("font-mono tabular-nums font-semibold", hasInsufficientBalance ? "text-[#FF4D4F]" : "text-[#C7D2E0]")}>
+          <span
+            className={cn(
+              "font-mono tabular-nums font-semibold",
+              hasInsufficientBalance ? "text-[#FF4D4F]" : "text-[#C7D2E0]",
+            )}
+          >
             {fmtBalance(availableBalance)} <span className="text-[#94A3B8] text-[10px]">{balanceCurrency}</span>
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-[#94A3B8] font-medium">Max {isBuy ? 'Buy' : 'Sell'}</span>
+          <span className="text-[#94A3B8] font-medium">Max {isBuy ? "Buy" : "Sell"}</span>
           <span className="font-mono tabular-nums text-[#C7D2E0] font-semibold">
             {fmtBalance(maxBuyAmount)} <span className="text-[#94A3B8] text-[10px]">{baseCurrency}</span>
           </span>
@@ -482,37 +569,47 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
         <div className="flex justify-between">
           <span className="text-[#94A3B8] font-medium">Est. Fee</span>
           <span className="font-mono tabular-nums text-[#C7D2E0] font-medium">
-            {total > 0 ? `~${estFee.toFixed(4)}` : '—'} <span className="text-[#94A3B8] text-[10px]">{quoteCurrency}</span>
+            {total > 0 ? `~${estFee.toFixed(4)}` : "—"}{" "}
+            <span className="text-[#94A3B8] text-[10px]">{quoteCurrency}</span>
           </span>
         </div>
       </div>
 
       {floorViolation && (
-        <div className={cn("text-[#FF4D4F] text-center bg-[#FF4D4F]/8 rounded-md font-bold px-2", compact ? "text-[9px] py-1" : "text-[10px] py-1.5")}>
+        <div
+          className={cn(
+            "text-[#FF4D4F] text-center bg-[#FF4D4F]/8 rounded-md font-bold px-2",
+            compact ? "text-[9px] py-1" : "text-[10px] py-1.5",
+          )}
+        >
           {floorMessage}
         </div>
       )}
 
       {hasInsufficientBalance && kycApproved && (
-        <div className={cn("text-[#FF4D4F] text-center bg-[#FF4D4F]/8 rounded-md font-bold", compact ? "text-[9px] py-1" : "text-[10px] py-1.5")}>
+        <div
+          className={cn(
+            "text-[#FF4D4F] text-center bg-[#FF4D4F]/8 rounded-md font-bold",
+            compact ? "text-[9px] py-1" : "text-[10px] py-1.5",
+          )}
+        >
           Insufficient {balanceCurrency}
         </div>
       )}
 
       {!kycApproved && (
-        <div className={cn(
-          "rounded-md border border-warning/40 bg-warning/10 text-warning px-2 py-1.5 flex items-center justify-between gap-2",
-          compact ? "text-[10px]" : "text-[11px]"
-        )}>
+        <div
+          className={cn(
+            "rounded-md border border-warning/40 bg-warning/10 text-warning px-2 py-1.5 flex items-center justify-between gap-2",
+            compact ? "text-[10px]" : "text-[11px]",
+          )}
+        >
           <div className="flex items-center gap-1.5 font-semibold">
             <AlertTriangle className="h-3 w-3 shrink-0" />
-            <span>{kycHeadline || 'KYC approval required before trading'}</span>
+            <span>{kycHeadline || "KYC approval required before trading"}</span>
           </div>
           {onOpenKyc && (
-            <button
-              onClick={onOpenKyc}
-              className="underline font-bold whitespace-nowrap hover:text-warning/80"
-            >
+            <button onClick={onOpenKyc} className="underline font-bold whitespace-nowrap hover:text-warning/80">
               Verify now
             </button>
           )}
@@ -527,21 +624,26 @@ export const OrderFormPro: React.FC<OrderFormProProps> = ({
           "w-full rounded-xl font-bold tracking-wider transition-all duration-200 active:scale-[0.98] mt-auto",
           "disabled:cursor-not-allowed uppercase",
           compact ? "h-[42px] text-[13px]" : "h-[44px] text-[13px]",
-          !kycApproved || floorViolation ? "bg-[hsl(230,20%,12%)] text-[#6B7280]" :
-          hasInsufficientBalance ? "bg-[hsl(230,20%,12%)] text-[#6B7280]" :
-          numAmount <= 0 ? "bg-[hsl(230,20%,12%)] text-[#6B7280]/40" :
-          isBuy
-            ? "bg-[#00E676] text-[#020617] shadow-[0_4px_20px_rgba(0,230,118,0.35)]"
-            : "bg-[#FF4D4F] text-[#FFFFFF] shadow-[0_4px_20px_rgba(255,77,79,0.35)]"
+          !kycApproved || floorViolation
+            ? "bg-[hsl(230,20%,12%)] text-[#6B7280]"
+            : hasInsufficientBalance
+              ? "bg-[hsl(230,20%,12%)] text-[#6B7280]"
+              : numAmount <= 0
+                ? "bg-[hsl(230,20%,12%)] text-[#6B7280]/40"
+                : isBuy
+                  ? "bg-[#00E676] text-[#020617] shadow-[0_4px_20px_rgba(0,230,118,0.35)]"
+                  : "bg-[#FF4D4F] text-[#FFFFFF] shadow-[0_4px_20px_rgba(255,77,79,0.35)]",
         )}
       >
-        {!kycApproved
-          ? 'KYC Required'
-          : floorViolation
-            ? `Min price ${floorPrice} ${quoteCurrency}`
-          : isPlacingOrder
-            ? <Loader2 className="h-4 w-4 animate-spin mx-auto" />
-            : `${isBuy ? 'Buy' : 'Sell'} ${baseCurrency}`}
+        {!kycApproved ? (
+          "KYC Required"
+        ) : floorViolation ? (
+          `Min price ${floorPrice} ${quoteCurrency}`
+        ) : isPlacingOrder ? (
+          <Loader2 className="h-4 w-4 animate-spin mx-auto" />
+        ) : (
+          `${isBuy ? "Buy" : "Sell"} ${baseCurrency}`
+        )}
       </button>
     </div>
   );
