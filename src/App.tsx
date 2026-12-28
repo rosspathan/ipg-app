@@ -571,7 +571,7 @@ function AppContent() {
               }
             />
             <Route path="wallet/history/bsk" element={<HistoryScreen />} />
-            
+
             <Route
               path="history/crypto"
               element={
@@ -582,7 +582,7 @@ function AppContent() {
             />
             <Route path="programs" element={<ProgramsScreen />} />
             <Route path="programs/:programKey" element={<ProgramDetailPage />} />
-            <Route path="trade" element={<TradingOverview />} />
+            <Route path="trade" element={<Navigate to="/app/trade/BSK-USDT" replace />} />
             <Route path="trade/:symbol" element={<TradingPairPage />} />
             <Route
               path="trade-pro"
@@ -594,7 +594,6 @@ function AppContent() {
             />
             <Route path="trading" element={<Navigate to="/app/trade" replace />} />
             <Route path="swap" element={<SwapScreen />} />
-            
 
             {/* On-chain Crypto Staking */}
             <Route
