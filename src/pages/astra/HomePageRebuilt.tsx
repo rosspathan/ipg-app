@@ -143,7 +143,7 @@ export function HomePageRebuilt() {
 
   return (
     <div className="min-h-screen pb-24" style={{ background: C.bg, color: C.text }}>
-      <RefreshControl onRefresh={refetch} className="min-h-screen">
+      <RefreshControl onRefresh={async () => { await refetch(); }} className="min-h-screen">
         <div className="space-y-5">
           {/* HERO */}
           <div className="px-4 pt-5">

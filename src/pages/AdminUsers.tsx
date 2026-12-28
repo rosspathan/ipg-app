@@ -50,8 +50,12 @@ const AdminUsers = () => {
 
       if (profilesRes.error) throw profilesRes.error;
 
-      const kycMap = new Map((kycRes.data || []).map((k: any) => [k.user_id, k]));
-      const secMap = new Map((secRes.data || []).map((s: any) => [s.user_id, s]));
+      const kycMap = new Map<string, { status: string; notes: string | null }>(
+        (kycRes.data || []).map((k: any) => [k.user_id, k]),
+      );
+      const secMap = new Map<string, { has_2fa: boolean; role: string }>(
+        (secRes.data || []).map((s: any) => [s.user_id, s]),
+      );
 
       const merged: UserProfile[] = (profilesRes.data || []).map((user: any) => {
         const k = kycMap.get(user.user_id);
