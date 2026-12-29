@@ -235,7 +235,7 @@ function TradingPairPageContent() {
         <header className="sticky top-0 z-50 bg-[#020617]/98 backdrop-blur-xl border-b border-[hsl(230,20%,20%)]/40">
           <div className="flex items-center h-12 px-3 gap-2">
             <button
-              onClick={() => navigate("/app/trade")}
+              onClick={() => navigate("/app/home")}
               className="flex items-center justify-center w-10 h-10 -ml-1 rounded-xl active:bg-[hsl(230,30%,15%)] transition-colors"
               aria-label="Back"
             >
