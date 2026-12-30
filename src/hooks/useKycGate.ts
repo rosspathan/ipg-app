@@ -136,7 +136,7 @@ export function useKycGate(): KycGateState {
       mobileNotes: data.mobile_notes ?? null,
       missingPillars: missing,
       reason,
-      dataJson: data.data_json ?? null,
+      dataJson: (data.data_json as KycGateState["dataJson"]) ?? null,
       faceSelfiePath: data.face_selfie_path ?? null,
       submittedAt: data.submitted_at ?? null,
       updatedAt: data.updated_at ?? null,

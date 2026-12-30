@@ -300,15 +300,15 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Web3Provider>
-            <NotificationProvider>
-              <TooltipProvider>
-                <Toaster />
-                <Sonner />
-                <BrowserRouter>
+            <BrowserRouter>
+              <NotificationProvider>
+                <TooltipProvider>
+                  <Toaster />
+                  <Sonner />
                   <AppContent />
-                </BrowserRouter>
-              </TooltipProvider>
-            </NotificationProvider>
+                </TooltipProvider>
+              </NotificationProvider>
+            </BrowserRouter>
           </Web3Provider>
         </ThemeProvider>
       </QueryClientProvider>
