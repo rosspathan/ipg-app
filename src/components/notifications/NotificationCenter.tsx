@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,6 @@ import {
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useState } from "react";
 
 interface NotificationCenterProps {
   open: boolean;
@@ -56,21 +56,21 @@ export const NotificationCenter = ({ open, onOpenChange }: NotificationCenterPro
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead, loadNotifications } = useNotifications();
   const [filter, setFilter] = useState<FilterType>("all");
 
-  // Load notifications when panel opens
-  useState(() => {
-    if (open) loadNotifications(filter === "all" ? undefined : filter);
-  });
+  // FIXED: use useEffect (not useState) to load notifications when panel opens or filter changes
+  useEffect(() => {
+    if (open) {
+      loadNotifications(filter === "all" ? undefined : filter);
+    }
+  }, [open, filter, loadNotifications]);
 
   const filteredNotifications = filter === "all" ? notifications : notifications.filter((n) => n.type === filter);
 
   const handleNotificationClick = (notification: any) => {
-    // Mark as read
     if (!notification.is_read) {
       markAsRead(notification.id);
     }
-    // Navigate if link exists
     if (notification.link_url) {
-      onOpenChange(false); // Close panel
+      onOpenChange(false);
       navigate(notification.link_url);
     }
   };
@@ -101,10 +101,7 @@ export const NotificationCenter = ({ open, onOpenChange }: NotificationCenterPro
             {filterTabs.map((tab) => (
               <button
                 key={tab.key}
-                onClick={() => {
-                  setFilter(tab.key);
-                  loadNotifications(tab.key === "all" ? undefined : tab.key);
-                }}
+                onClick={() => setFilter(tab.key)}
                 className={cn(
                   "px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors",
                   filter === tab.key
