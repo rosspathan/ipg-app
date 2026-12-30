@@ -5,7 +5,7 @@
  * Pillars: Documents → Face → Mobile → Awaiting admin approval
  * The user can submit each pillar independently; admin approves each.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -97,6 +97,7 @@ export default function KycWizardV2() {
   const gate = useKycGate();
   const [step, setStep] = useState<Step>("overview");
   const [busy, setBusy] = useState(false);
+  const approvedToastShownRef = useRef(false);
 
   // Documents form
   const [docs, setDocs] = useState({
@@ -156,8 +157,10 @@ export default function KycWizardV2() {
     }
   }, [gate.loading, gate.dataJson]);
 
+  // One-time approved toast (fires once per session, not on every render)
   useEffect(() => {
-    if (!gate.loading && gate.approved) {
+    if (!gate.loading && gate.approved && !approvedToastShownRef.current) {
+      approvedToastShownRef.current = true;
       toast({ title: "✅ Your KYC is approved", description: "You can trade and withdraw freely." });
     }
   }, [gate.loading, gate.approved, toast]);
@@ -256,7 +259,7 @@ export default function KycWizardV2() {
     }
   };
 
-  const submitSelfie = async (blob: Blob) => {
+  const submitSelfie = async (blob: Blob, _dataUrl?: string) => {
     if (!user) return;
     try {
       setBusy(true);
@@ -394,8 +397,18 @@ export default function KycWizardV2() {
               exit={{ opacity: 0, y: -8 }}
               className="space-y-4"
             >
-              {/* Hero status alert */}
-              {gate.approved ? (
+              {/* Hero status alert — with loading state */}
+              {gate.loading ? (
+                <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-primary/10 via-background to-background p-5">
+                  <div className="flex items-center gap-3">
+                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium">Loading KYC status...</p>
+                      <p className="text-xs text-muted-foreground">Checking your verification status.</p>
+                    </div>
+                  </div>
+                </Card>
+              ) : gate.approved ? (
                 <Card className="overflow-hidden border-emerald-500/40 bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-background p-5">
                   <div className="flex items-start gap-3">
                     <div className="rounded-2xl bg-emerald-500/20 p-3">
